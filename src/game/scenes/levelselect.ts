@@ -8,16 +8,18 @@ import { PushButton } from '../ui/button';
 import { drawIcon } from '../ui/icons';
 import { addSurface, drawPlate, drawScrew } from '../ui/panel';
 import { C, H, LINE_COLORS, W, monoStyle, signStyle } from '../theme';
+import type { Shape } from '../../sim/types';
 
-// Planned campaign. Levels without data yet show as under construction.
-const PLAN = [
-  { num: 1, title: '42 St Shuttle', sub: 'Two stations', line: 'S', shape: 'pill' },
-  { num: 2, title: 'Canarsie Crosstown', sub: 'The L, no branches', line: 'L', shape: 'diamond' },
-  { num: 3, title: 'Flushing Express', sub: 'The 7, local and express', line: '7', shape: 'circle' },
-  { num: 4, title: 'Times Sq Hub', sub: 'Seven lines meet', line: 'N', shape: 'hex' },
-  { num: 5, title: 'Queens Blvd Trunk', sub: 'E F M R share the tracks', line: 'F', shape: 'square' },
-  { num: 6, title: 'The Whole System', sub: 'Lines and hubs', line: 'A', shape: 'triangle' },
-] as const;
+// The campaign: built levels read their title and marker from the level data;
+// levels not built yet show as under construction.
+const PLAN: { num: number; title: string; sub: string; line: string; shape: Shape }[] = [1, 2, 3, 4, 5, 6].map((num) => {
+  const def = LEVELS.find((l) => l.num === num);
+  if (def) {
+    const mark = def.lines.find((l) => l.id === ({ 4: 'S', 5: 'E' } as Record<number, string>)[num]) ?? def.lines[0];
+    return { num, title: def.title, sub: def.subtitle, line: mark.label, shape: mark.shape };
+  }
+  return { num, title: 'The Whole System', sub: 'Every line at once', line: 'A', shape: 'triangle' as Shape };
+});
 
 export class LevelSelectScene extends Phaser.Scene {
   constructor() {
@@ -30,7 +32,7 @@ export class LevelSelectScene extends Phaser.Scene {
     this.add.text(80, 70, 'SELECT A LINE', signStyle(54, C.ink, 800)).setLetterSpacing(5);
     this.add.text(80, 132, 'Each level is a real line or hub. Clear one to open the next.', monoStyle(18, C.dim));
     const cw = 560;
-    const ch = 320;
+    const ch = 340;
     PLAN.forEach((lv, i) => {
       const col = i % 3;
       const row = Math.floor(i / 3);
@@ -47,13 +49,13 @@ export class LevelSelectScene extends Phaser.Scene {
       [[18, 18], [cw - 18, 18], [18, ch - 18], [cw - 18, ch - 18]].forEach(([sx, sy], k) => drawScrew(d, sx, sy, 5, k + i));
       drawLineMarker(d, lv.shape, 80, 92, 30, open ? LINE_COLORS[lv.line] : 0x2a3139);
       d.fillStyle(open ? LINE_COLORS[lv.line] : 0x1d232a, 1);
-      d.fillRect(40, ch - 26, cw - 80, 6);
+      d.fillRect(40, ch - 18, cw - 80, 5);
       c.add(d);
       c.add(this.add.text(80, 94, lv.line, signStyle(40, 0x05070a, 800)).setOrigin(0.5));
       c.add(this.add.text(148, 64, `LEVEL ${lv.num}`, monoStyle(16, C.dim, true)).setLetterSpacing(2));
-      c.add(this.add.text(148, 82, lv.title.toUpperCase(), signStyle(38, open ? C.ink : C.dim, 800)).setLetterSpacing(2));
-      c.add(this.add.text(148, 128, lv.sub, monoStyle(17, C.dim)));
-      if (def && open) c.add(this.add.text(40, 170, def.blurb, monoStyle(15, C.dim)).setWordWrapWidth(cw - 300).setLineSpacing(4));
+      c.add(this.add.text(148, 82, lv.title.toUpperCase(), signStyle(36, open ? C.ink : C.dim, 800)).setLetterSpacing(2));
+      c.add(this.add.text(148, 128, lv.sub, monoStyle(16, C.dim)).setWordWrapWidth(cw - 170));
+      if (def && open) c.add(this.add.text(40, 162, def.blurb, monoStyle(14, C.dim)).setWordWrapWidth(cw - 80).setLineSpacing(3));
       // star lamps
       const stars = prog.stars[def?.id ?? ''] ?? 0;
       const sg = this.add.graphics();
@@ -69,12 +71,12 @@ export class LevelSelectScene extends Phaser.Scene {
       c.add(sg);
       if (!open) {
         const lg = this.add.graphics();
-        drawIcon(lg, 'lock', cw - 70, ch - 84, 34, C.dim);
+        drawIcon(lg, 'lock', cw - 70, ch - 62, 34, C.dim);
         c.add(lg);
-        c.add(this.add.text(40, ch - 84, def ? 'CLEAR THE PREVIOUS LEVEL' : 'UNDER CONSTRUCTION', signStyle(20, C.dim, 700)).setOrigin(0, 0.5).setLetterSpacing(2));
+        c.add(this.add.text(40, ch - 62, def ? 'CLEAR THE PREVIOUS LEVEL' : 'UNDER CONSTRUCTION', signStyle(20, C.dim, 700)).setOrigin(0, 0.5).setLetterSpacing(2));
       } else {
         const resume = prog.current && prog.current.levelId === def!.id && prog.current.wave > 0;
-        const b = new PushButton(this, cw - 250, ch - 116, 210, 64, {
+        const b = new PushButton(this, cw - 250, ch - 88, 210, 58, {
           label: resume ? `Resume w${prog.current!.wave + 1}` : 'Run line', icon: 'play', size: 24, hotkey: String(lv.num),
           onClick: () => this.start(def!.id, !!resume),
         });

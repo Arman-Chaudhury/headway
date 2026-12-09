@@ -2,7 +2,7 @@
  "id": "03-7",
  "num": 3,
  "title": "7 Flushing",
- "subtitle": "Hudson Yards to Flushing-Main St, local and express",
+ "subtitle": "Hudson Yards to Flushing, local and express",
  "blurb": "Every second train can run express, skipping local stops in Queens. Express trains are faster but serve fewer stations, so the riders left behind wait longer.",
  "source": "Stations: MTA Subway Stations (data.ny.gov 39hk-dx4f). Stop order: MTA GTFS static subway feed, weekday patterns. Demand: MTA Subway Hourly Ridership (data.ny.gov wujg-7c2s), weekdays Oct 7 to 11, 2024.",
  "scale": 0.8,

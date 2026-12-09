@@ -116,9 +116,9 @@ export const UPGRADES: UpgradeDef[] = [
 ];
 
 export const DISPATCH = {
-  hold: { name: 'Hold', key: 'H', cost: 10, cooldown: 120, seconds: 90, icon: 'hold', explain: 'Hold the train 90 s to even out the gap behind it.' },
-  shortTurn: { name: 'Short Turn', key: 'T', cost: 25, cooldown: 300, icon: 'shortturn', explain: 'Unload at the next stop and reverse to fill a gap the other way.' },
-  skip: { name: 'Skip Stop', key: 'K', cost: 15, cooldown: 180, icon: 'skip', explain: 'Run through the next stop to catch up on a late train.' },
+  hold: { name: 'Hold', key: 'H', cost: 10, cooldown: 120, seconds: 90, icon: 'hold', explain: 'Hold 90 s so the gap behind closes up.' },
+  shortTurn: { name: 'Short Turn', key: 'T', cost: 25, cooldown: 300, icon: 'shortturn', explain: 'Unload at the next stop, then reverse to fill a gap.' },
+  skip: { name: 'Skip Stop', key: 'K', cost: 15, cooldown: 180, icon: 'skip', explain: 'Run through the next stop to make up time.' },
 } as const;
 
 export type DispatchKind = keyof typeof DISPATCH;

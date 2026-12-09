@@ -1,0 +1,13 @@
+import { chromium } from '@playwright/test';
+const b = await chromium.launch({ args: ['--use-gl=angle', '--ignore-gpu-blocklist'] });
+const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+const errs: string[] = [];
+p.on('pageerror', (e) => errs.push(e.message));
+p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+await p.goto('https://arman-chaudhury.github.io/headway/?level=02-l&wave=0');
+await p.waitForTimeout(4000);
+await p.evaluate('__hw.startWave(); __hw.fastForward(600)');
+await p.waitForTimeout(1500);
+await p.screenshot({ path: 'shots/live.png' });
+console.log('errors:', errs.length ? errs : 'none');
+await b.close();

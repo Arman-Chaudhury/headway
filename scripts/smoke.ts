@@ -9,10 +9,11 @@ const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 const errors: string[] = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-await page.goto('http://localhost:5198/?level=01-shuttle');
+const lvl = process.argv[2] ?? '01-shuttle';
+await page.goto(`http://localhost:5198/?level=${lvl}`);
 await page.waitForTimeout(1500);
 const phase = () => page.evaluate('__hw.phase');
-for (let w = 0; w < 3; w++) {
+for (let w = 0; w < 4; w++) {
   // buy something sensible each build phase through the real UI path
   // strings, not functions: the tsx transform would inject helpers the page lacks
   if (w === 1) await page.evaluate(`__hw.buyFor('turnstiles', '901'); __hw.buyFor('trains', 'S')`);

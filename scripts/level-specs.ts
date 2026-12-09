@@ -35,14 +35,14 @@ export const LEVEL_SPECS: LevelSpec[] = [
     // 24 stations, 8 Av to Canarsie, folded into two rows like a model board
     id: '02-l',
     lines: [{ id: 'L', route: 'L', from: 'L01', to: 'L29' }],
-    box: [150, 330, 1330, 700],
+    box: [150, 330, 1250, 700],
     snake: 2,
   },
   {
     // 22 stations, Hudson Yards to Flushing, with the 7X express stop pattern
     id: '03-7',
     lines: [{ id: '7', route: '7', from: '726', to: '701', expressRoute: '7X' }],
-    box: [150, 330, 1330, 700],
+    box: [150, 330, 1250, 700],
     snake: 2,
   },
   {

@@ -11,7 +11,7 @@ await server.listen();
 const base = 'http://localhost:5199/';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist'] });
 
-type Shot = { name: string; url: string; wait?: number; act?: string };
+type Shot = { name: string; url: string; wait?: number; act?: string; pre?: string };
 const shots: Shot[] = [
   { name: 'lab', url: '?lab', wait: 2500 },
   { name: 'title', url: '', wait: 3500 },
@@ -20,6 +20,8 @@ const shots: Shot[] = [
   { name: 'wave', url: '?level=01-shuttle&wave=1', wait: 600, act: `__hw.startWave(); __hw.fastForward(1080); __hw.select({kind:'line', idx:0})` },
   { name: 'wave-burst', url: '?level=01-shuttle&wave=2', wait: 600, act: `__hw.startWave(); __hw.fastForward(1020); __hw.select({kind:'station', idx:0})` },
   { name: 'settings', url: '?settings', wait: 1200 },
+  { name: 'dispatch', url: '?level=02-l&wave=1', wait: 800, act: `__hw.startWave(); __hw.fastForward(700); __hw.select({kind:'train', id: __hw.sim.trains.find(t => t.state === 4).id})` },
+  { name: 'unlocked', url: '?levels', wait: 1500, pre: `localStorage.setItem('headway.progress.v1', JSON.stringify({unlocked: 6, stars: {'01-shuttle': 3, '02-l': 2}, current: null}))` },
   { name: 'l2-wave', url: '?level=02-l&wave=0', wait: 600, act: `__hw.startWave(); __hw.fastForward(900); __hw.select({kind:'station', idx:5})` },
   { name: 'l3-wave', url: '?level=03-7&wave=0', wait: 600, act: `__hw.buyFor('express','7'); __hw.startWave(); __hw.fastForward(900); __hw.select({kind:'line', idx:0})` },
   { name: 'l3-closure', url: '?level=03-7&wave=3', wait: 600, act: `__hw.buyFor('bus','all'); __hw.startWave(); __hw.fastForward(900)` },
@@ -34,6 +36,10 @@ for (const [w, h] of [[1920, 1080], [1280, 720]]) {
   page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
   for (const s of shots) {
     if (only && !s.name.startsWith(only)) continue;
+    if (s.pre) {
+      await page.goto(base);
+      await page.evaluate(s.pre);
+    }
     await page.goto(base + s.url);
     await page.waitForTimeout(1200);
     if (s.act) {

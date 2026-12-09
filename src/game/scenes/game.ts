@@ -459,16 +459,26 @@ export class GameScene extends Phaser.Scene {
     };
   }
 
-  private upgradeButtons(p: Panel, y0: number, scope: UpgradeDef['scope'], target: string, describe: (u: UpgradeDef) => string): number {
+  private upgradeButtons(
+    p: Panel, y0: number, scope: UpgradeDef['scope'], targetIn: string, describe: (u: UpgradeDef) => string,
+    opts: { heading?: string; bh?: number; step?: number } = {},
+  ): number {
     const list = UPGRADES.filter((u) => u.scope === scope && this.level.upgrades.includes(u.id));
     if (!list.length) return y0;
-    p.content.add(this.add.text(32, y0, this.phase === 'build' ? 'UPGRADES' : 'UPGRADES (BUILD PHASE ONLY)', signStyle(17, C.dim, 700)).setLetterSpacing(2.5));
-    let y = y0 + 26;
+    const bh = opts.bh ?? 58;
+    const step = opts.step ?? 68;
+    let y = y0;
+    if (opts.heading !== '') {
+      const head = opts.heading ?? 'UPGRADES';
+      p.content.add(this.add.text(32, y0, this.phase === 'build' ? head : `${head} (BUILD PHASE ONLY)`, signStyle(17, C.dim, 700)).setLetterSpacing(2.5));
+      y += 26;
+    }
     for (const u of list) {
+      const target = u.scope === 'system' ? 'all' : targetIn;
       const n = upgradeCount(this.state, u.id, target);
       const check = canBuy(this.level, this.state, u.id, target);
       const sub = `$${u.cost} ${u.lifetime === 'wave' ? 'this wave' : ''}  ${describe(u)}`;
-      const btn = new PushButton(this, 32, y, p.w - 64, 58, {
+      const btn = new PushButton(this, 32, y, p.w - 64, bh, {
         label: `${u.name}${n ? `  x${n}` : ''}`, icon: u.icon as IconName, size: 20, sub,
         accent: u.lifetime === 'wave' ? this.warn : this.ok,
         onClick: () => {
@@ -481,7 +491,7 @@ export class GameScene extends Phaser.Scene {
       });
       btn.setEnabled(this.phase === 'build' && check.ok);
       p.content.add(btn);
-      y += 68;
+      y += step;
     }
     return y;
   }
@@ -517,7 +527,7 @@ export class GameScene extends Phaser.Scene {
   private linePanel(line: LineRT, animate: boolean): void {
     const lu = UPGRADES.filter((u) => u.scope === 'line' && this.level.upgrades.includes(u.id)).length;
     const su = UPGRADES.filter((u) => u.scope === 'system' && this.level.upgrades.includes(u.id)).length;
-    const p = this.inspectorFrame(`Line ${line.def.label}`, 380 + (lu ? 26 + lu * 68 : 0) + (su ? 32 + su * 68 : 0) + 16, animate, LINE_COLORS[line.id]);
+    const p = this.inspectorFrame(`Line ${line.def.label}`, 374 + (lu + su ? 26 + (lu + su) * 56 : 0) + 12, animate, LINE_COLORS[line.id]);
     const active = () => line.trains.filter((t) => t.state !== TS.LAYOVER);
     const capH = () => (3600 / line.headway) * line.cap;
     const refresh = this.rows(p, 80, [
@@ -574,15 +584,16 @@ export class GameScene extends Phaser.Scene {
     p.content.add(this.add.text(32, y + 70, 'OUTBOUND', monoStyle(12, C.dim)).setOrigin(0, 0));
     p.content.add(this.add.text(p.w - 32, y + 70, 'RETURN', monoStyle(12, C.dim)).setOrigin(1, 0));
     const lineUps = UPGRADES.filter((u) => u.scope === 'line' && this.level.upgrades.includes(u.id));
-    let yy = this.upgradeButtons(p, y + 100, 'line', line.id, (u) => {
+    const yy = this.upgradeButtons(p, y + 94, 'line', line.id, (u) => {
       if (u.id === 'trains') return `H ${fmtDur(line.headway)} > ${fmtDur(line.cycle / (line.trains.length + 1))}`;
       if (u.id === 'cars') return `b ${fmtInt(line.cap)} > ${fmtInt(line.cap + line.def.capPerCar)}`;
       if (u.id === 'controllers') return 'dwell per rider -40%';
       if (u.id === 'express') return 'every 2nd train';
       return '';
-    });
+    }, { bh: 50, step: 56 });
     void lineUps;
-    yy = this.upgradeButtons(p, yy + 6, 'system', 'all', (u) => (u.id === 'signals' ? `s ${Math.round(this.sim.sc.sMin)} > ${Math.round(this.sim.sc.sMin * 0.7)} s` : ''));
+    // system-wide upgrades continue the same list, without a second heading
+    this.upgradeButtons(p, lu ? yy : y + 94, 'system', 'all', (u) => (u.id === 'signals' ? `all lines  s ${Math.round(this.sim.sc.sMin)} > ${Math.round(this.sim.sc.sMin * 0.7)} s` : 'all lines'), { bh: 50, step: 56, heading: lu ? '' : 'UPGRADES' });
     this.inspectorRefresh = () => {
       refresh();
       drawStrip();
@@ -591,7 +602,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private trainPanel(tr: Train, animate: boolean): void {
-    const p = this.inspectorFrame(`Train ${tr.line.def.label}-${tr.id}`, 240 + 26 + 3 * 74 + 16, animate, LINE_COLORS[tr.line.id]);
+    const p = this.inspectorFrame(`Train ${tr.line.def.label}-${tr.id}`, 240 + 26 + 3 * 92 + 16, animate, LINE_COLORS[tr.line.id]);
     const dest = () => this.sim.stations[tr.svc.path[tr.svc.path.length - 1].st].name;
     const stateName = () => ({ [TS.LAYOVER]: 'Terminal', [TS.DWELL]: 'Doors open', [TS.WAIT_DEPART]: 'Held at signal', [TS.RUN]: 'Running', [TS.WAIT_BERTH]: 'Waiting for platform', [TS.PASS]: 'Passing' })[tr.state];
     const refresh = this.rows(p, 80, [
@@ -605,7 +616,7 @@ export class GameScene extends Phaser.Scene {
     const btns: [DispatchKind, PushButton][] = [];
     (Object.keys(DISPATCH) as DispatchKind[]).forEach((k, i) => {
       const d = DISPATCH[k];
-      const b = new PushButton(this, 32, y0 + 26 + i * 74, p.w - 64, 62, {
+      const b = new PushButton(this, 32, y0 + 26 + i * 92, p.w - 64, 82, {
         label: d.name, icon: d.icon as IconName, hotkey: d.key, size: 21, sub: `$${d.cost}  ${d.explain}`, accent: this.warn,
         onClick: () => this.dispatch(k),
       });

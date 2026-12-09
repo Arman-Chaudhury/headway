@@ -63,8 +63,15 @@ export class PushButton extends Phaser.GameObjects.Container {
       this.cap.add(this.labelT);
     }
     if (opts.sub) {
-      this.subT = scene.add.text(hasIcon ? textX : w / 2, h / 2 + 13, opts.sub, monoStyle(14, C.dim)).setOrigin(hasIcon ? 0 : 0.5, 0.5);
+      // the secondary line wraps inside the cap, clear of the hotkey in the corner
+      const wrapW = hasIcon ? w - textX - (opts.hotkey ? 30 : 16) : w - 32;
+      this.subT = scene.add
+        .text(hasIcon ? textX : w / 2, 0, opts.sub, monoStyle(13, C.dim))
+        .setOrigin(hasIcon ? 0 : 0.5, 0)
+        .setWordWrapWidth(wrapW, true)
+        .setLineSpacing(1);
       this.cap.add(this.subT);
+      this.layoutText();
     }
     if (opts.hotkey) {
       this.keyT = scene.add.text(w - 9, h - 7, opts.hotkey, monoStyle(12, C.dim, true)).setOrigin(1, 1);
@@ -135,7 +142,19 @@ export class PushButton extends Phaser.GameObjects.Container {
   }
 
   setSub(s: string): void {
-    this.subT?.setText(s);
+    if (!this.subT || this.subT.text === s) return;
+    this.subT.setText(s);
+    this.layoutText();
+  }
+
+  /** Centre the label and the wrapped sub text together vertically. */
+  private layoutText(): void {
+    if (!this.subT) return;
+    const lh = this.labelT ? this.labelT.height * 0.82 : 0;
+    const total = lh + 3 + this.subT.height;
+    const top = Math.max(6, (this.bh - total) / 2);
+    if (this.labelT) this.labelT.setY(top + lh / 2);
+    this.subT.setY(top + lh + 3);
   }
 
   setAccent(c: number): void {
