@@ -117,7 +117,10 @@ export class PushButton extends Phaser.GameObjects.Container {
     synth.click();
     this.pressed = true;
     this.redraw();
-    this.scene.time.delayedCall(90, () => {
+    const scene = this.scene;
+    scene.time.delayedCall(90, () => {
+      // the click may have closed the panel this button sits in
+      if (!this.active || !this.scene) return;
       this.pressed = false;
       this.redraw();
     });
@@ -166,6 +169,7 @@ export class PushButton extends Phaser.GameObjects.Container {
   }
 
   private redraw(): void {
+    if (!this.active || !this.scene) return;
     const w = this.bw;
     const h = this.bh;
     const down = this.pressed || this._active;
