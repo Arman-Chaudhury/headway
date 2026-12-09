@@ -87,6 +87,9 @@ export class BoardView {
   selectedStation: number | null = null;
   selectedLine: number | null = null;
   private selG: Phaser.GameObjects.Graphics;
+  /** Closed track, slow signal blocks and shuttle bus links. */
+  private incG: Phaser.GameObjects.Graphics;
+  private busTexts = new Map<number, Phaser.GameObjects.Text>();
   private time = 0;
   warn: number;
   ok: number;
@@ -106,7 +109,8 @@ export class BoardView {
     this.trainLayer = scene.add.container(0, 0);
     this.fxLayer = scene.add.container(0, 0);
     this.selG = scene.add.graphics();
-    this.root.add([this.lineLayer, this.selG, this.stationLayer, this.trainLayer, this.fxLayer]);
+    this.incG = scene.add.graphics();
+    this.root.add([this.lineLayer, this.incG, this.selG, this.stationLayer, this.trainLayer, this.fxLayer]);
     this.sparks = scene.add.particles(0, 0, 'spark', {
       lifespan: { min: 250, max: 600 },
       speed: { min: 20, max: 110 },
@@ -834,7 +838,108 @@ export class BoardView {
         this.flyers.splice(i, 1);
       }
     }
+    this.drawIncidents();
     this.drawSelection();
+  }
+
+  private drawIncidents(): void {
+    const g = this.incG;
+    g.clear();
+    const s = this.s;
+    const seen = new Set<string>();
+    for (const seg of this.sim.segs.values()) {
+      if (!seg.closed && seg.limit === Infinity) continue;
+      const key = [Math.min(seg.a, seg.b), Math.max(seg.a, seg.b), seg.closed ? 'c' : 's'].join('|');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const A = this.sim.stations[seg.a];
+      const B = this.sim.stations[seg.b];
+      const L = Math.hypot(B.x - A.x, B.y - A.y) || 1;
+      const ux = (B.x - A.x) / L;
+      const uy = (B.y - A.y) / L;
+      const nx = -uy;
+      const ny = ux;
+      const inset = 18 * s;
+      const x0 = A.x + ux * inset;
+      const y0 = A.y + uy * inset;
+      const len = L - inset * 2;
+      if (seg.closed) {
+        // a dark band with warning hatching across the track
+        const hw = 13 * s;
+        g.fillStyle(0x000000, 0.85);
+        g.fillPoints([
+          { x: x0 + nx * hw, y: y0 + ny * hw }, { x: x0 + ux * len + nx * hw, y: y0 + uy * len + ny * hw },
+          { x: x0 + ux * len - nx * hw, y: y0 + uy * len - ny * hw }, { x: x0 - nx * hw, y: y0 - ny * hw },
+        ], true);
+        const pulse = 0.55 + 0.45 * Math.sin(this.time * 4);
+        g.lineStyle(3 * s, this.warn, pulse);
+        for (let d = 0; d < len - 6 * s; d += 12 * s) {
+          const cx = x0 + ux * d;
+          const cy = y0 + uy * d;
+          g.lineBetween(cx + nx * hw, cy + ny * hw, cx + ux * 8 * s - nx * hw, cy + uy * 8 * s - ny * hw);
+        }
+      } else {
+        // slow block: an amber dashed rule beside the track
+        g.lineStyle(3 * s, this.warn, 0.55 + 0.35 * Math.sin(this.time * 3));
+        const off = 16 * s;
+        for (let d = 0; d < len; d += 14 * s) {
+          const e = Math.min(len, d + 8 * s);
+          g.lineBetween(x0 + ux * d + nx * off, y0 + uy * d + ny * off, x0 + ux * e + nx * off, y0 + uy * e + ny * off);
+          g.lineBetween(x0 + ux * d - nx * off, y0 + uy * d - ny * off, x0 + ux * e - nx * off, y0 + uy * e - ny * off);
+        }
+      }
+    }
+    // shuttle buses: a dashed road arc beside the gap, buses moving along it, riders waiting
+    for (const bus of this.sim.buses) {
+      let t = this.busTexts.get(bus.idx);
+      if (!bus.active) {
+        t?.setVisible(false);
+        continue;
+      }
+      const A = this.sim.stations[bus.a];
+      const B = this.sim.stations[bus.b];
+      const mx = (A.x + B.x) / 2;
+      const my = (A.y + B.y) / 2;
+      const L = Math.hypot(B.x - A.x, B.y - A.y) || 1;
+      let nx = -(B.y - A.y) / L;
+      let ny = (B.x - A.x) / L;
+      if (ny < 0) {
+        nx = -nx;
+        ny = -ny;
+      }
+      const bulge = Math.min(90, L * 0.35) * s;
+      const cx = mx + nx * bulge * 2;
+      const cy = my + ny * bulge * 2;
+      const at = (u: number) => ({
+        x: (1 - u) * (1 - u) * A.x + 2 * (1 - u) * u * cx + u * u * B.x,
+        y: (1 - u) * (1 - u) * A.y + 2 * (1 - u) * u * cy + u * u * B.y,
+      });
+      g.lineStyle(2.5 * s, this.ok, 0.8);
+      for (let u = 0; u < 1; u += 0.05) {
+        const p = at(u);
+        const q = at(Math.min(1, u + 0.03));
+        g.lineBetween(p.x, p.y, q.x, q.y);
+      }
+      // two buses shuttling in opposite directions
+      for (const ph of [0, 0.5]) {
+        const k = (this.time * 0.12 + ph) % 1;
+        const u = k < 0.5 ? k * 2 : 2 - k * 2;
+        const p = at(u);
+        g.fillStyle(0x000000, 1);
+        g.fillRect(p.x - 9 * s, p.y - 5 * s, 18 * s, 10 * s);
+        g.fillStyle(this.ok, 1);
+        g.fillRect(p.x - 8 * s, p.y - 4 * s, 16 * s, 8 * s);
+        g.fillStyle(0x05070a, 1);
+        g.fillRect(p.x - 6 * s, p.y - 2.5 * s, 12 * s, 2.5 * s);
+      }
+      if (!t) {
+        t = this.scene.add.text(0, 0, '', monoStyle(Math.round(13 * Math.max(1, s)), this.ok, true)).setOrigin(0.5);
+        this.fxLayer.add(t);
+        this.busTexts.set(bus.idx, t);
+      }
+      const p = at(0.5);
+      t.setVisible(true).setPosition(p.x + nx * 18 * s, p.y + ny * 18 * s).setText(`BUS  ${bus.qN[0] + bus.qN[1]} WAITING`);
+    }
   }
 
   private drawSelection(): void {

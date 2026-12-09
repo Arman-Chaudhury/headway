@@ -290,17 +290,17 @@ export class GameScene extends Phaser.Scene {
   describeEvent(ev: WaveEvent): string {
     switch (ev.type) {
       case 'rush':
-        return `Arrivals x${ev.mult} at ${ev.stations === 'all' ? 'every station' : ev.stations.map((s) => this.stationName(s)).join(', ')} for ${Math.round(ev.dur / 60)} min.`;
+        return `Arrivals x${ev.mult} at ${ev.stations === 'all' ? 'every station' : [...new Set(ev.stations.map((s) => this.stationName(s)))].join(', ')} for ${Math.round(ev.dur / 60)} min.`;
       case 'burst':
         return `About ${fmtInt(ev.riders)} riders at ${this.stationName(ev.station)} within ${Math.round(ev.dur / 60)} min.`;
       case 'signal':
-        return `Trains limited to ${Math.round(ev.vmax * 3.6)} km/h between ${ev.segs.map(([a, b]) => `${this.stationName(a)} and ${this.stationName(b)}`).join(', ')}.`;
+        return `Trains limited to ${Math.round(ev.vmax * 3.6)} km/h from ${this.stationName(ev.segs[0][0])} to ${this.stationName(ev.segs[ev.segs.length - 1][1])}.`;
       case 'sick':
         return `A train holds at ${this.stationName(ev.station)} for ${Math.round(ev.hold / 60)} min.`;
       case 'closure':
-        return `No trains between ${ev.segs.map(([a, b]) => `${this.stationName(a)} and ${this.stationName(b)}`).join(', ')} for ${Math.round(ev.dur / 60)} min.`;
+        return `No trains from ${this.stationName(ev.segs[0][0])} to ${this.stationName(ev.segs[ev.segs.length - 1][1])} for ${Math.round(ev.dur / 60)} min.${this.sim.buses.length ? ' Shuttle buses run across the gap.' : ''}`;
       case 'weekend':
-        return `Line ${ev.line} runs local only with headways x${ev.headwayMult}.`;
+        return `Track work: line ${ev.line} runs every ${ev.headwayMult} times its usual headway.`;
       case 'blizzard':
         return `Speeds x${ev.speed}, dwell x${ev.dwell}, ridership x${ev.ridership}.`;
     }
