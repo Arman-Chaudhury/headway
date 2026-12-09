@@ -1,0 +1,165 @@
+{
+ "id": "06-system",
+ "num": 6,
+ "title": "The Whole System",
+ "subtitle": "Six lines, every borough but one",
+ "blurb": "The 1, 4, A, E, 7 and L at line level: only transfers, terminals and the busiest stops. Everything you have learned at once, and the last wave is a blizzard.",
+ "source": "Stations: MTA Subway Stations (data.ny.gov 39hk-dx4f). Stop order: MTA GTFS static subway feed, weekday patterns. Demand: MTA Subway Hourly Ridership (data.ny.gov wujg-7c2s), weekdays Oct 7 to 11, 2024.",
+ "scale": 0.85,
+ "income": {
+  "perWave": 300,
+  "perRider": 0.02
+ },
+ "lose": {
+  "maxClosures": 2,
+  "maxLostPct": 0.1
+ },
+ "riders": {
+  "patienceMedian": 720,
+  "patienceSigma": 0.5,
+  "balkQ0": 60,
+  "balkQ1": 200
+ },
+ "closeCooldown": 300,
+ "warmup": 900,
+ "compact": true,
+ "budget": 1500,
+ "sMin": 75,
+ "demand": {
+  "peakShare": 0.09,
+  "scale": 0.3,
+  "util": 0.6,
+  "turnstileRate": 0.42,
+  "stairsRate": 0.95,
+  "minTurnstiles": 2,
+  "minStairs": 1,
+  "kBase": 120,
+  "kPerRate": 500,
+  "kMax": 700,
+  "closeShare": 0.6
+ },
+ "lines": [
+  {
+   "turnback": 120,
+   "dwellBase": 25,
+   "dwellPerBoard": 0.05,
+   "dwellPerAlight": 0.035,
+   "vmax": 18,
+   "capPerCar": 145,
+   "id": "1",
+   "label": "1",
+   "shape": "circle",
+   "fleet": 13,
+   "maxFleet": 22,
+   "cars": 9,
+   "maxCars": 10,
+   "offset": 8
+  },
+  {
+   "turnback": 120,
+   "dwellBase": 25,
+   "dwellPerBoard": 0.05,
+   "dwellPerAlight": 0.035,
+   "vmax": 18,
+   "capPerCar": 150,
+   "id": "4",
+   "label": "4",
+   "shape": "circle",
+   "fleet": 15,
+   "maxFleet": 24,
+   "cars": 9,
+   "maxCars": 10
+  },
+  {
+   "turnback": 120,
+   "dwellBase": 25,
+   "dwellPerBoard": 0.05,
+   "dwellPerAlight": 0.035,
+   "vmax": 18,
+   "capPerCar": 150,
+   "id": "A",
+   "label": "A",
+   "shape": "square",
+   "fleet": 16,
+   "maxFleet": 25,
+   "cars": 8,
+   "maxCars": 10,
+   "offset": -7
+  },
+  {
+   "turnback": 120,
+   "dwellBase": 25,
+   "dwellPerBoard": 0.05,
+   "dwellPerAlight": 0.035,
+   "vmax": 18,
+   "capPerCar": 150,
+   "id": "E",
+   "label": "E",
+   "shape": "diamond",
+   "fleet": 13,
+   "maxFleet": 22,
+   "cars": 8,
+   "maxCars": 10,
+   "offset": 7
+  },
+  {
+   "turnback": 120,
+   "dwellBase": 25,
+   "dwellPerBoard": 0.05,
+   "dwellPerAlight": 0.035,
+   "vmax": 18,
+   "capPerCar": 110,
+   "id": "7",
+   "label": "7",
+   "shape": "circle",
+   "fleet": 9,
+   "maxFleet": 18,
+   "cars": 9,
+   "maxCars": 11,
+   "offset": -7
+  },
+  {
+   "turnback": 120,
+   "dwellBase": 25,
+   "dwellPerBoard": 0.05,
+   "dwellPerAlight": 0.035,
+   "vmax": 18,
+   "capPerCar": 145,
+   "id": "L",
+   "label": "L",
+   "shape": "diamond",
+   "fleet": 9,
+   "maxFleet": 18,
+   "cars": 6,
+   "maxCars": 8
+  }
+ ],
+ "upgrades": [
+  "trains",
+  "cars",
+  "turnstiles",
+  "stairs",
+  "platform",
+  "controllers",
+  "signals",
+  "bus"
+ ],
+ "stationOverrides": {
+  "c611": {
+   "passageServers": 4,
+   "passageRate": 0.9,
+   "passageWalk": 90
+  },
+  "c610": {
+   "passageServers": 3,
+   "passageRate": 0.9,
+   "passageWalk": 75
+  },
+  "c278": {
+   "name": "Jamaica Center"
+  },
+  "c188": {
+   "label": "s"
+  }
+ }
+}

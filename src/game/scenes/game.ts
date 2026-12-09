@@ -1,11 +1,13 @@
 import Phaser from 'phaser';
 import { levelById, LEVELS } from '../../core/data';
 import {
-  buildScenario, buy, canBuy, clockString, DISPATCH, newLevelState, parseClock, settleWave, starsFor, UPGRADES,
+  buildScenario, buy, canBuy, clockString, DISPATCH, gameSeed, newLevelState, parseClock, settleWave, starsFor, UPGRADES,
   upgradeCount, type DispatchKind, type LevelDef, type LevelState, type UpgradeDef, type WaveResult,
 } from '../../core/level';
 import { Sim, TS, type FeedEvent, type LineRT, type StationRT, type Train, type WaveEvent } from '../../sim';
 import { synth } from '../audio/synth';
+import { analyzeWave, counterfactuals } from '../../core/report';
+import { isProfessor, solutionFor } from '../professor';
 import { addScanlines, drawBackdrop } from '../fx/backdrop';
 import { BoardView } from '../render/board';
 import { drawLineMarker } from '../render/marker';
@@ -125,8 +127,11 @@ export class GameScene extends Phaser.Scene {
 
   // ---------- sim lifecycle ----------
 
+  /** The level state as the wave started, for the hindsight replay. */
+  private preWave?: LevelState;
+
   private seed(): number {
-    return 1000 * this.level.num + this.state.wave + 1;
+    return gameSeed(this.level, this.state.wave);
   }
 
   /** Build-phase preview: warm the sim up so trains are spread out, then freeze. */
@@ -185,6 +190,7 @@ export class GameScene extends Phaser.Scene {
 
   startWave(): void {
     if (this.phase !== 'build') return;
+    this.preWave = JSON.parse(JSON.stringify(this.state)) as LevelState;
     this.phase = 'wave';
     this.paused = false;
     this.setSpeed(this.speed || 1);
@@ -664,8 +670,15 @@ export class GameScene extends Phaser.Scene {
     const p = new Panel(this, 16, H - 196, W - 32, 184, { title: `Forecast: wave ${this.state.wave + 1}, ${w.name}`, lamp: this.warn });
     const b = p.content;
     b.add(this.add.text(40, 64, `${w.start}  /  ${w.duration} MIN`, monoStyle(18, C.ok, true)));
-    b.add(this.add.text(40, 92, w.forecast, signStyle(24, C.ink, 600)).setWordWrapWidth(860));
-    if (w.tip) b.add(this.add.text(940, 62, w.tip, monoStyle(15, C.dim)).setWordWrapWidth(560).setLineSpacing(4));
+    const fc = this.add.text(40, 92, w.forecast, signStyle(24, C.ink, 600)).setWordWrapWidth(860);
+    if (fc.height > 40) fc.setFontSize(19).setY(86).setLineSpacing(-2);
+    b.add(fc);
+    const sol = isProfessor() ? solutionFor(this.level.id)?.waves[this.state.wave] : undefined;
+    if (sol) {
+      const list = sol.buys.length ? sol.buys.map((u) => u.name).join(';  ') : 'nothing this wave';
+      b.add(this.add.text(940, 62, 'PROFESSOR: SOLUTION BUYS', signStyle(16, C.ok, 700)).setLetterSpacing(2));
+      b.add(this.add.text(940, 86, list, monoStyle(14, C.ok)).setWordWrapWidth(560).setLineSpacing(3));
+    } else if (w.tip) b.add(this.add.text(940, 62, w.tip, monoStyle(15, C.dim)).setWordWrapWidth(560).setLineSpacing(4));
     // event chips
     const g = this.add.graphics();
     b.add(g);
@@ -702,7 +715,7 @@ export class GameScene extends Phaser.Scene {
     const g = this.add.graphics();
     b.add(g);
     const evText = this.add.text(48, 44, '', signStyle(22, this.warn, 700)).setOrigin(0, 0.5).setLetterSpacing(1.5);
-    const evSub = this.add.text(48, 78, '', monoStyle(15, C.dim)).setOrigin(0, 0.5);
+    const evSub = this.add.text(48, 78, '', monoStyle(15, C.dim)).setOrigin(0, 0.5).setWordWrapWidth(900).setMaxLines(2).setLineSpacing(2);
     b.add([evText, evSub]);
     const hint = this.add.text(1000, 44, 'DISPATCHER', signStyle(18, C.dim, 700)).setOrigin(0, 0.5).setLetterSpacing(2.5);
     const hint2 = this.add.text(1000, 78, 'Click a train, then H hold / T short turn / K skip', monoStyle(15, C.dim)).setOrigin(0, 0.5);
@@ -810,27 +823,125 @@ export class GameScene extends Phaser.Scene {
   }
 
   private showReport(res: WaveResult): void {
-    const p = this.overlayShell(980, 560, `Wave ${res.wave + 1} report: ${this.level.waves[res.wave].name}`, this.ok);
-    this.statBlock(p, 48, 80, 'Riders served', fmtInt(res.served));
-    this.statBlock(p, 330, 80, 'Riders lost', fmtInt(res.lost), res.lostPct > this.level.lose.maxLostPct * 0.66 ? this.warn : C.ink);
-    this.statBlock(p, 590, 80, 'Lost share', `${(res.lostPct * 100).toFixed(1)}%`, res.lostPct > this.level.lose.maxLostPct * 0.66 ? this.warn : this.ok);
-    this.statBlock(p, 48, 200, 'Mean trip', fmtDur(res.meanTrip));
-    this.statBlock(p, 330, 200, 'Closures', `${res.closures}`, res.closures ? this.warn : this.ok);
-    this.statBlock(p, 590, 200, 'Income', `+$${fmtInt(res.income)}`, this.ok);
-    // the bottleneck in plain words
-    let worst: StationRT | null = null;
-    for (const s of this.sim.stations) if (!worst || s.stats.lost + s.stats.closures * 500 > worst.stats.lost + worst.stats.closures * 500) worst = s;
-    const take = worst && worst.stats.lost > 0
-      ? `Bottleneck: ${worst.name}. ${fmtInt(worst.stats.lost)} riders gave up there (${worst.stats.balked} balked at the turnstiles, ${worst.stats.reneged} ran out of patience, ${worst.stats.turnedAway} turned away while closed).`
-      : 'No station lost riders this wave. Service kept up with demand.';
-    p.content.add(this.add.text(48, 330, take, monoStyle(17, C.ink)).setWordWrapWidth(880).setLineSpacing(6));
-    p.content.add(this.add.text(48, 420, `Loss limit ${Math.round(this.level.lose.maxLostPct * 100)}% per wave, ${this.level.lose.maxClosures} closures per level. Full analyst report arrives in a later build.`, monoStyle(14, C.dim)).setWordWrapWidth(880));
+    const pw = 1680;
+    const p = this.overlayShell(pw, 940, `Analyst report: wave ${res.wave + 1}, ${this.level.waves[res.wave].name}`, this.ok);
+    const warnLost = res.lostPct > this.level.lose.maxLostPct * 0.66;
+    const blocks: [string, string, number][] = [
+      ['Served', fmtInt(res.served), C.ink],
+      ['Lost', fmtInt(res.lost), warnLost ? this.warn : C.ink],
+      ['Lost share', `${(res.lostPct * 100).toFixed(1)}%`, warnLost ? this.warn : this.ok],
+      ['Mean trip', fmtDur(res.meanTrip), C.ink],
+      ['Closures', `${res.closures}`, res.closures ? this.warn : this.ok],
+      ['Income', `+$${fmtInt(res.income)}`, this.ok],
+    ];
+    blocks.forEach(([l, v, c], i) => this.statBlock(p, 48 + i * 270, 64, l, v, c));
+    const a = analyzeWave(this.sim);
+    const b = p.content;
+    const cw = (pw - 96 - 60) / 3;
+    const cy = 186;
+    const chh = 470;
+    const card = (i: number, title: string, formula: string) => {
+      const x = 48 + i * (cw + 30);
+      const g = this.add.graphics();
+      g.fillStyle(0x000000, 1);
+      g.fillRect(x - 2, cy - 2, cw + 4, chh + 4);
+      g.fillStyle(C.inset, 1);
+      g.fillRect(x, cy, cw, chh);
+      g.fillStyle(this.ok, 1);
+      g.fillRect(x, cy, 4, chh);
+      b.add(g);
+      b.add(this.add.text(x + 24, cy + 18, title.toUpperCase(), signStyle(22, C.ink, 800)).setLetterSpacing(2));
+      b.add(this.add.text(x + 24, cy + 50, formula, monoStyle(15, this.ok, true)));
+      return x + 24;
+    };
+    const row = (x: number, y: number, k: string, v: string, tag?: 'theory' | 'sim', color: number = C.ink) => {
+      b.add(this.add.text(x, y, k, monoStyle(15, C.dim)));
+      b.add(this.add.text(x + cw - 48, y, v, monoStyle(16, color, true)).setOrigin(1, 0));
+      if (tag) b.add(this.add.text(x + cw - 190, y + 1, tag === 'theory' ? 'THEORY' : 'SIMULATION', signStyle(13, tag === 'theory' ? this.ok : this.warn, 700)).setOrigin(1, 0).setLetterSpacing(1.5));
+    };
+    const note = (x: number, y: number, t: string) => b.add(this.add.text(x, y, t, monoStyle(13, C.dim)).setWordWrapWidth(cw - 48).setLineSpacing(3));
+    const secs = (v: number) => (isFinite(v) ? (v < 90 ? `${v.toFixed(0)} s` : fmtDur(v)) : 'unbounded');
+    // 1. turnstiles against Erlang C
+    let x = card(0, 'Turnstiles', 'M/M/c, Erlang C: Wq = C(c, a) / (c mu - lambda)');
+    if (a.turnstile) {
+      const t = a.turnstile;
+      b.add(this.add.text(x, cy + 86, t.station, signStyle(20, C.ink, 700)).setWordWrapWidth(cw - 48));
+      row(x, cy + 124, 'arrivals lambda', `${t.lambda.toFixed(2)} /s`, 'sim');
+      row(x, cy + 150, 'gates c x rate mu', `${t.c} x ${t.mu.toFixed(2)} /s`);
+      row(x, cy + 186, 'utilization rho', t.rhoTheory.toFixed(2), 'theory');
+      row(x, cy + 212, 'utilization rho', t.rhoMeasured.toFixed(2), 'sim');
+      row(x, cy + 248, 'mean gate wait Wq', secs(t.wqTheory), 'theory', this.ok);
+      row(x, cy + 274, 'mean gate wait Wq', secs(t.wqMeasured), 'sim', this.warn);
+      const ratio = t.wqTheory > 0 && isFinite(t.wqTheory) ? t.wqMeasured / t.wqTheory : Infinity;
+      note(x, cy + 316, !isFinite(t.wqTheory)
+        ? 'rho is 1 or more, so Erlang C has no steady state: the queue grows for as long as the overload lasts. Add gates until c mu is above lambda.'
+        : ratio > 1.5
+          ? `Measured wait is ${ratio.toFixed(1)} times the formula. Erlang C assumes one steady rate; this wave's rush packed arrivals into peaks, and wait grows much faster than linearly as rho nears 1.`
+          : 'Theory and simulation agree closely: arrivals were near steady, so the M/M/c formula describes these gates well.');
+    } else note(x, cy + 90, 'No station had enough gate traffic this wave to compare.');
+    // 2. line capacity
+    x = card(1, 'Line capacity', 'riders/hour = 3600 / H x b');
+    const hdr = ['LINE', 'H', 'CAP/H', 'USED/H', 'FULLEST'];
+    const colX = [0, 70, 160, 270, 380].map((v) => x + v * ((cw - 48) / 460));
+    hdr.forEach((h, i) => b.add(this.add.text(colX[i], cy + 90, h, signStyle(14, C.dim, 700)).setLetterSpacing(1.5)));
+    a.lines.slice(0, 6).forEach((l, i) => {
+      const y = cy + 118 + i * 30;
+      const full = l.peakShare >= 0.95;
+      const vals = [l.label, fmtDur(l.headway), fmtInt(Math.round(l.capPerHour)), fmtInt(Math.round(l.boardPerHour)), `${Math.round(l.peakShare * 100)}%`];
+      vals.forEach((v, k) => b.add(this.add.text(colX[k], y, v, monoStyle(16, k === 4 && full ? this.warn : k === 2 ? this.ok : C.ink, true))));
+    });
+    note(x, cy + 128 + Math.min(6, a.lines.length) * 30, 'CAP/H is theory: trains per hour times riders per train b. USED/H (boardings per hour) and FULLEST (the most crowded train against b) are simulation only. A line can have spare hourly capacity and still leave riders behind if one stretch is full.');
+    // 3. headway variability
+    x = card(2, 'Waiting for a train', 'random arrival waits E[H^2] / (2 E[H])');
+    if (a.headway) {
+      const h = a.headway;
+      b.add(this.add.text(x, cy + 86, `${h.station}, line ${h.line}`, signStyle(20, C.ink, 700)).setWordWrapWidth(cw - 48));
+      row(x, cy + 124, 'mean gap E[H]', fmtDur(h.meanH), 'sim');
+      row(x, cy + 150, 'gap spread (cv)', h.cv.toFixed(2), 'sim');
+      row(x, cy + 186, 'if evenly spaced, E[H]/2', fmtDur(h.evenWait), 'theory');
+      row(x, cy + 212, 'with these gaps', fmtDur(h.wait), 'theory', this.ok);
+      row(x, cy + 238, 'measured platform wait', fmtDur(h.measured), 'sim', this.warn);
+      b.add(this.add.text(x, cy + 280, 'SHARE OF WAIT FROM BUNCHING', signStyle(14, C.dim, 700)).setLetterSpacing(1.5));
+      const bg = this.add.graphics();
+      const bw = cw - 48;
+      bg.fillStyle(0x000000, 1);
+      bg.fillRect(x, cy + 304, bw, 18);
+      bg.fillStyle(this.warn, 1);
+      bg.fillRect(x + 1, cy + 305, Math.max(2, (bw - 2) * Math.min(1, h.bunchShare)), 16);
+      b.add(bg);
+      b.add(this.add.text(x + bw, cy + 280, `${Math.round(h.bunchShare * 100)}%`, monoStyle(16, this.warn, true)).setOrigin(1, 0));
+      note(x, cy + 336, `Var(H) / (2 E[H]) is the extra wait caused only by uneven gaps. The measured wait differs from the formula because riders do not arrive purely at random and some are left behind by full trains.`);
+    } else note(x, cy + 90, 'Too few departures this wave to measure the spacing.');
+    // takeaway and the hindsight replay
+    const ty = cy + chh + 26;
+    b.add(this.add.text(48, ty, 'TAKEAWAY', signStyle(20, this.ok, 800)).setLetterSpacing(3));
+    b.add(this.add.text(200, ty + 2, a.takeaway, monoStyle(16, C.ink)).setWordWrapWidth(1060).setLineSpacing(5));
+    b.add(this.add.text(48, ty + 92, 'HINDSIGHT', signStyle(20, this.ok, 800)).setLetterSpacing(3));
+    const hind = this.add.text(200, ty + 94, 'Replaying this wave with each affordable purchase...', monoStyle(16, C.dim)).setWordWrapWidth(1060).setLineSpacing(5);
+    b.add(hind);
+    if (this.preWave) {
+      const gen = counterfactuals(this.level, this.preWave, this.seed(), this.sim);
+      const step = () => {
+        if (!hind.active) return;
+        const r = gen.next();
+        if (!r.done) {
+          this.time.delayedCall(10, step);
+          return;
+        }
+        const best = r.value;
+        hind.setColor('#' + C.ink.toString(16).padStart(6, '0'));
+        hind.setText(best
+          ? `The best single extra purchase was ${best.name} ($${best.cost}): replaying this exact wave with it saves ${fmtInt(best.saved)} riders (simulation, same random seed, no dispatcher moves).`
+          : 'No single extra purchase you could afford would have saved riders on this wave.');
+      };
+      this.time.delayedCall(600, step);
+    } else hind.setText('');
     const last = this.state.wave >= this.level.waves.length - 1;
-    const btn = new PushButton(this, p.w - 340, p.h - 110, 300, 80, {
+    const btn = new PushButton(this, p.w - 340, p.h - 112, 300, 80, {
       label: last ? 'Finish level' : 'Next wave', icon: last ? 'check' : 'play', hotkey: 'ENTER', size: 28,
       onClick: () => this.afterReport(),
     });
-    p.content.add(btn);
+    b.add(btn);
   }
 
   private afterReport(): void {

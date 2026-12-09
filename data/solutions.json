@@ -1,0 +1,893 @@
+{
+ "01-shuttle": {
+  "won": true,
+  "waves": [
+   {
+    "wave": 1,
+    "name": "First Light",
+    "buys": [],
+    "lostPct": 0.3,
+    "closures": 0,
+    "budgetAfter": 706
+   },
+   {
+    "wave": 2,
+    "name": "Rush Hour",
+    "buys": [
+     {
+      "id": "controllers",
+      "target": "S",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line S",
+      "why": "Line S: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 730
+     },
+     {
+      "id": "stairs",
+      "target": "901",
+      "count": 1,
+      "cost": 140,
+      "name": "Wider Stairs: Grand Central-42 St",
+      "why": "Grand Central-42 St: the stairs, the second queue after the gates, ran at rho = 0.73 with a 9 s mean wait. Each upgrade makes them 35% faster.",
+      "saved": 171
+     }
+    ],
+    "lostPct": 2.2,
+    "closures": 0,
+    "budgetAfter": 982
+   },
+   {
+    "wave": 3,
+    "name": "Game Night",
+    "buys": [
+     {
+      "id": "controllers",
+      "target": "S",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line S",
+      "why": "Line S: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 8
+     },
+     {
+      "id": "stairs",
+      "target": "901",
+      "count": 1,
+      "cost": 140,
+      "name": "Wider Stairs: Grand Central-42 St",
+      "why": "Grand Central-42 St: the stairs, the second queue after the gates, ran at rho = 0.15. Each upgrade makes them 35% faster.",
+      "saved": 11
+     },
+     {
+      "id": "platform",
+      "target": "902",
+      "count": 1,
+      "cost": 200,
+      "name": "Platform Extension: Times Sq-42 St",
+      "why": "Times Sq-42 St: the platform peaked at 420 riders against room for K = 420. A full platform stops the stairs, and the queue backs up to the street. Each upgrade adds 40% more room.",
+      "saved": 26
+     },
+     {
+      "id": "turnstiles",
+      "target": "902",
+      "count": 1,
+      "cost": 90,
+      "name": "Extra Turnstiles: Times Sq-42 St",
+      "why": "Times Sq-42 St: the 6 gates ran at utilization rho = 0.49 over the wave, and riders waited 28 s on average to get through. 2 more gates cut rho to about 0.37, and the Erlang C wait falls steeply as rho drops.",
+      "saved": 335
+     }
+    ],
+    "lostPct": 1.1,
+    "closures": 0,
+    "budgetAfter": 846
+   }
+  ]
+ },
+ "02-l": {
+  "won": true,
+  "waves": [
+   {
+    "wave": 1,
+    "name": "Williamsburg Morning",
+    "buys": [],
+    "lostPct": 2.1,
+    "closures": 0,
+    "budgetAfter": 1290
+   },
+   {
+    "wave": 2,
+    "name": "Signal Failure",
+    "buys": [
+     {
+      "id": "trains",
+      "target": "L",
+      "count": 3,
+      "cost": 780,
+      "name": "Add Train x3: line L",
+      "why": "Line L: trains came every 4:07 and the fullest carried 49% of capacity. 3 more trains shorten the headway H = cycle / fleet (fleet 16 to 19). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 109
+     },
+     {
+      "id": "controllers",
+      "target": "L",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line L",
+      "why": "Line L: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 76
+     },
+     {
+      "id": "turnstiles",
+      "target": "c120",
+      "count": 1,
+      "cost": 90,
+      "name": "Extra Turnstiles: Bedford Av",
+      "why": "Bedford Av: the 2 gates ran at utilization rho = 0.23 over the wave, and riders waited 0 s on average to get through. 2 more gates cut rho to about 0.11, and the Erlang C wait falls steeply as rho drops.",
+      "saved": 3
+     }
+    ],
+    "lostPct": 2.8,
+    "closures": 0,
+    "budgetAfter": 731
+   },
+   {
+    "wave": 3,
+    "name": "Evening Rush",
+    "buys": [
+     {
+      "id": "controllers",
+      "target": "L",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line L",
+      "why": "Line L: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 8
+     },
+     {
+      "id": "turnstiles",
+      "target": "c618",
+      "count": 1,
+      "cost": 90,
+      "name": "Extra Turnstiles: 8 Av",
+      "why": "8 Av: the 2 gates ran at utilization rho = 0.63 over the wave, and riders waited 2 s on average to get through. 2 more gates cut rho to about 0.32, and the Erlang C wait falls steeply as rho drops.",
+      "saved": 22
+     }
+    ],
+    "lostPct": 3.6,
+    "closures": 0,
+    "budgetAfter": 988
+   },
+   {
+    "wave": 4,
+    "name": "Weekend Work",
+    "buys": [
+     {
+      "id": "stairs",
+      "target": "c120",
+      "count": 3,
+      "cost": 420,
+      "name": "Wider Stairs x3: Bedford Av",
+      "why": "Bedford Av: the stairs, the second queue after the gates, ran at rho = 0.37 with a 43 s mean wait. Each upgrade makes them 35% faster.",
+      "saved": 219
+     },
+     {
+      "id": "platform",
+      "target": "c120",
+      "count": 2,
+      "cost": 400,
+      "name": "Platform Extension x2: Bedford Av",
+      "why": "Bedford Av: the platform peaked at 220 riders against room for K = 220. A full platform stops the stairs, and the queue backs up to the street. Each upgrade adds 40% more room.",
+      "saved": 815
+     },
+     {
+      "id": "turnstiles",
+      "target": "c120",
+      "count": 1,
+      "cost": 90,
+      "name": "Extra Turnstiles: Bedford Av",
+      "why": "Bedford Av: the 4 gates ran at utilization rho = 0.45 over the wave, and riders waited 18 s on average to get through. 2 more gates cut rho to about 0.30, and the Erlang C wait falls steeply as rho drops.",
+      "saved": 16
+     },
+     {
+      "id": "controllers",
+      "target": "L",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line L",
+      "why": "Line L: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 15
+     }
+    ],
+    "lostPct": 3.7,
+    "closures": 0,
+    "budgetAfter": 392
+   }
+  ]
+ },
+ "03-7": {
+  "won": true,
+  "waves": [
+   {
+    "wave": 1,
+    "name": "Flushing Morning",
+    "buys": [],
+    "lostPct": 2.8,
+    "closures": 0,
+    "budgetAfter": 1456
+   },
+   {
+    "wave": 2,
+    "name": "Game Night",
+    "buys": [
+     {
+      "id": "platform",
+      "target": "c448",
+      "count": 1,
+      "cost": 200,
+      "name": "Platform Extension: Mets-Willets Point",
+      "why": "Mets-Willets Point: the platform peaked at 600 riders against room for K = 600. A full platform stops the stairs, and the queue backs up to the street. Each upgrade adds 40% more room.",
+      "saved": 213
+     },
+     {
+      "id": "turnstiles",
+      "target": "c610",
+      "count": 1,
+      "cost": 90,
+      "name": "Extra Turnstiles: Grand Central-42 St",
+      "why": "Grand Central-42 St: the 4 gates ran at utilization rho = 0.31 over the wave, and riders waited 0 s on average to get through. 2 more gates cut rho to about 0.21, and the Erlang C wait falls steeply as rho drops.",
+      "saved": 676
+     },
+     {
+      "id": "stairs",
+      "target": "c448",
+      "count": 1,
+      "cost": 140,
+      "name": "Wider Stairs: Mets-Willets Point",
+      "why": "Mets-Willets Point: the stairs, the second queue after the gates, ran at rho = 0.49 with a 50 s mean wait. Each upgrade makes them 35% faster.",
+      "saved": 148
+     },
+     {
+      "id": "turnstiles",
+      "target": "c448",
+      "count": 1,
+      "cost": 90,
+      "name": "Extra Turnstiles: Mets-Willets Point",
+      "why": "Mets-Willets Point: the 8 gates ran at utilization rho = 0.44 over the wave, and riders waited 18 s on average to get through. 2 more gates cut rho to about 0.36, and the Erlang C wait falls steeply as rho drops.",
+      "saved": 142
+     },
+     {
+      "id": "trains",
+      "target": "7",
+      "count": 1,
+      "cost": 260,
+      "name": "Add Train: line 7",
+      "why": "Line 7: trains came every 4:31 and the fullest carried 84% of capacity. One more train shortens the headway H = cycle / fleet (fleet 14 to 15). That raises capacity 3600 / H x b where trains were full.",
+      "saved": 91
+     }
+    ],
+    "lostPct": 2,
+    "closures": 0,
+    "budgetAfter": 1073
+   },
+   {
+    "wave": 3,
+    "name": "Rush and a Sick Passenger",
+    "buys": [
+     {
+      "id": "controllers",
+      "target": "7",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line 7",
+      "why": "Line 7: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 15
+     },
+     {
+      "id": "trains",
+      "target": "7",
+      "count": 1,
+      "cost": 260,
+      "name": "Add Train: line 7",
+      "why": "Line 7: trains came every 4:12 and the fullest carried 75% of capacity. One more train shortens the headway H = cycle / fleet (fleet 15 to 16). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 101
+     }
+    ],
+    "lostPct": 2.1,
+    "closures": 0,
+    "budgetAfter": 1192
+   },
+   {
+    "wave": 4,
+    "name": "Track Closure",
+    "buys": [
+     {
+      "id": "bus",
+      "target": "all",
+      "count": 2,
+      "cost": 300,
+      "name": "Shuttle Buses x2: all lines",
+      "why": "Shuttle buses across the closed track for this wave, with a second fleet to halve the bus headway. Without them, riders who need to cross the gap have no path and are lost.",
+      "saved": 1700
+     },
+     {
+      "id": "trains",
+      "target": "7",
+      "count": 1,
+      "cost": 260,
+      "name": "Add Train: line 7",
+      "why": "Line 7: trains came every 3:57 and the fullest carried 42% of capacity. One more train shortens the headway H = cycle / fleet (fleet 16 to 17). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 136
+     },
+     {
+      "id": "controllers",
+      "target": "7",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line 7",
+      "why": "Line 7: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 21
+     },
+     {
+      "id": "turnstiles",
+      "target": "c461",
+      "count": 1,
+      "cost": 90,
+      "name": "Extra Turnstiles: Queensboro Plaza",
+      "why": "Queensboro Plaza: the 2 gates ran at utilization rho = 0.08 over the wave, and riders waited 0 s on average to get through. 2 more gates cut rho to about 0.04, and the Erlang C wait falls steeply as rho drops.",
+      "saved": 11
+     }
+    ],
+    "lostPct": 8.3,
+    "closures": 0,
+    "budgetAfter": 851
+   }
+  ]
+ },
+ "04-tsq": {
+  "won": true,
+  "waves": [
+   {
+    "wave": 1,
+    "name": "Matinee",
+    "buys": [
+     {
+      "id": "stairs",
+      "target": "c611",
+      "count": 3,
+      "cost": 420,
+      "name": "Wider Stairs x3: Times Sq-42 St",
+      "why": "Times Sq-42 St: the stairs, the second queue after the gates, ran at rho = 0.51. This is a transfer station, so the upgrade also widens the passages between platforms, where changing riders queue; that is where most of the gain comes from. Each upgrade makes them 35% faster.",
+      "saved": 75
+     },
+     {
+      "id": "trains",
+      "target": "R",
+      "count": 1,
+      "cost": 260,
+      "name": "Add Train: line R",
+      "why": "Line R: trains came every 3:39 and the fullest carried 15% of capacity. One more train shortens the headway H = cycle / fleet (fleet 4 to 5). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 41
+     },
+     {
+      "id": "controllers",
+      "target": "1",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line 1",
+      "why": "Line 1: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 14
+     },
+     {
+      "id": "trains",
+      "target": "7",
+      "count": 1,
+      "cost": 260,
+      "name": "Add Train: line 7",
+      "why": "Line 7: trains came every 4:38 and the fullest carried 23% of capacity. One more train shortens the headway H = cycle / fleet (fleet 4 to 5). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 26
+     },
+     {
+      "id": "controllers",
+      "target": "S",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line S",
+      "why": "Line S: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 4
+     }
+    ],
+    "lostPct": 3.5,
+    "closures": 0,
+    "budgetAfter": 477
+   },
+   {
+    "wave": 2,
+    "name": "Theater Let-Out",
+    "buys": [
+     {
+      "id": "turnstiles",
+      "target": "c611",
+      "count": 2,
+      "cost": 180,
+      "name": "Extra Turnstiles x2: Times Sq-42 St",
+      "why": "Times Sq-42 St: the 5 gates ran at utilization rho = 0.64 over the wave, and riders waited 37 s on average to get through. 4 more gates cut rho to about 0.36, and the Erlang C wait falls steeply as rho drops.",
+      "saved": 1371
+     }
+    ],
+    "lostPct": 3.2,
+    "closures": 0,
+    "budgetAfter": 776
+   },
+   {
+    "wave": 3,
+    "name": "Commuter Rush",
+    "buys": [
+     {
+      "id": "turnstiles",
+      "target": "c610",
+      "count": 1,
+      "cost": 90,
+      "name": "Extra Turnstiles: Grand Central-42 St",
+      "why": "Grand Central-42 St: the 4 gates ran at utilization rho = 0.91 over the wave, and riders waited 38 s on average to get through. 2 more gates cut rho to about 0.61, and the Erlang C wait falls steeply as rho drops.",
+      "saved": 627
+     },
+     {
+      "id": "turnstiles",
+      "target": "c164",
+      "count": 1,
+      "cost": 90,
+      "name": "Extra Turnstiles: 34 St-Penn Station (C)",
+      "why": "34 St-Penn Station (C): the 2 gates ran at utilization rho = 0.93 over the wave, and riders waited 74 s on average to get through. 2 more gates cut rho to about 0.47, and the Erlang C wait falls steeply as rho drops.",
+      "saved": 269
+     },
+     {
+      "id": "controllers",
+      "target": "1",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line 1",
+      "why": "Line 1: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 81
+     }
+    ],
+    "lostPct": 7.7,
+    "closures": 0,
+    "budgetAfter": 1093
+   },
+   {
+    "wave": 4,
+    "name": "7 Line Closure",
+    "buys": [
+     {
+      "id": "bus",
+      "target": "all",
+      "count": 1,
+      "cost": 150,
+      "name": "Shuttle Buses: all lines",
+      "why": "Shuttle buses across the closed track for this wave. Without them, riders who need to cross the gap have no path and are lost.",
+      "saved": 158
+     },
+     {
+      "id": "controllers",
+      "target": "S",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line S",
+      "why": "Line S: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 27
+     },
+     {
+      "id": "trains",
+      "target": "S",
+      "count": 1,
+      "cost": 260,
+      "name": "Add Train: line S",
+      "why": "Line S: trains came every 3:10 and the fullest carried 36% of capacity. One more train shortens the headway H = cycle / fleet (fleet 2 to 3). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 69
+     },
+     {
+      "id": "controllers",
+      "target": "R",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line R",
+      "why": "Line R: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 17
+     },
+     {
+      "id": "trains",
+      "target": "1",
+      "count": 1,
+      "cost": 260,
+      "name": "Add Train: line 1",
+      "why": "Line 1: trains came every 3:47 and the fullest carried 11% of capacity. One more train shortens the headway H = cycle / fleet (fleet 4 to 5). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 37
+     },
+     {
+      "id": "trains",
+      "target": "C",
+      "count": 1,
+      "cost": 260,
+      "name": "Add Train: line C",
+      "why": "Line C: trains came every 3:55 and the fullest carried 14% of capacity. One more train shortens the headway H = cycle / fleet (fleet 4 to 5). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 44
+     }
+    ],
+    "lostPct": 3.3,
+    "closures": 0,
+    "budgetAfter": 521
+   }
+  ]
+ },
+ "05-qbl": {
+  "won": true,
+  "waves": [
+   {
+    "wave": 1,
+    "name": "Queens Morning",
+    "buys": [
+     {
+      "id": "trains",
+      "target": "R",
+      "count": 2,
+      "cost": 520,
+      "name": "Add Train x2: line R",
+      "why": "Line R: trains came every 7:36 and the fullest carried 21% of capacity. 2 more trains shorten the headway H = cycle / fleet (fleet 6 to 8). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 161
+     },
+     {
+      "id": "controllers",
+      "target": "R",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line R",
+      "why": "Line R: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 0
+     },
+     {
+      "id": "trains",
+      "target": "E",
+      "count": 1,
+      "cost": 260,
+      "name": "Add Train: line E",
+      "why": "Line E: trains came every 5:20 and the fullest carried 12% of capacity. One more train shortens the headway H = cycle / fleet (fleet 6 to 7). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 19
+     },
+     {
+      "id": "trains",
+      "target": "M",
+      "count": 1,
+      "cost": 260,
+      "name": "Add Train: line M",
+      "why": "Line M: trains came every 7:45 and the fullest carried 14% of capacity. One more train shortens the headway H = cycle / fleet (fleet 6 to 7). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 116
+     },
+     {
+      "id": "controllers",
+      "target": "E",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line E",
+      "why": "Line E: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 5
+     }
+    ],
+    "lostPct": 4.5,
+    "closures": 0,
+    "budgetAfter": 409
+   },
+   {
+    "wave": 2,
+    "name": "Signal Failure",
+    "buys": [
+     {
+      "id": "controllers",
+      "target": "R",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line R",
+      "why": "Line R: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 21
+     },
+     {
+      "id": "trains",
+      "target": "F",
+      "count": 1,
+      "cost": 260,
+      "name": "Add Train: line F",
+      "why": "Line F: trains came every 5:20 and the fullest carried 11% of capacity. One more train shortens the headway H = cycle / fleet (fleet 6 to 7). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 33
+     },
+     {
+      "id": "controllers",
+      "target": "E",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line E",
+      "why": "Line E: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 4
+     }
+    ],
+    "lostPct": 6.1,
+    "closures": 0,
+    "budgetAfter": 379
+   },
+   {
+    "wave": 3,
+    "name": "Track Closure",
+    "buys": [
+     {
+      "id": "trains",
+      "target": "R",
+      "count": 1,
+      "cost": 260,
+      "name": "Add Train: line R",
+      "why": "Line R: trains came every 5:42 and the fullest carried 11% of capacity. One more train shortens the headway H = cycle / fleet (fleet 8 to 9). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 56
+     },
+     {
+      "id": "controllers",
+      "target": "R",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line R",
+      "why": "Line R: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 15
+     }
+    ],
+    "lostPct": 6.8,
+    "closures": 0,
+    "budgetAfter": 412
+   },
+   {
+    "wave": 4,
+    "name": "Weekend Work",
+    "buys": [
+     {
+      "id": "trains",
+      "target": "F",
+      "count": 1,
+      "cost": 260,
+      "name": "Add Train: line F",
+      "why": "Line F: trains came every 4:34 and the fullest carried 10% of capacity. One more train shortens the headway H = cycle / fleet (fleet 7 to 8). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 36
+     },
+     {
+      "id": "controllers",
+      "target": "E",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line E",
+      "why": "Line E: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 5
+     },
+     {
+      "id": "controllers",
+      "target": "F",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line F",
+      "why": "Line F: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 8
+     }
+    ],
+    "lostPct": 4.8,
+    "closures": 0,
+    "budgetAfter": 375
+   }
+  ]
+ },
+ "06-system": {
+  "won": true,
+  "waves": [
+   {
+    "wave": 1,
+    "name": "Monday Morning",
+    "buys": [
+     {
+      "id": "stairs",
+      "target": "c611",
+      "count": 1,
+      "cost": 140,
+      "name": "Wider Stairs: Times Sq-42 St",
+      "why": "Times Sq-42 St: the stairs, the second queue after the gates, ran at rho = 0.78 with a 12 s mean wait. This is a transfer station, so the upgrade also widens the passages between platforms, where changing riders queue; that is where most of the gain comes from. Each upgrade makes them 35% faster.",
+      "saved": 66
+     },
+     {
+      "id": "trains",
+      "target": "7",
+      "count": 2,
+      "cost": 520,
+      "name": "Add Train x2: line 7",
+      "why": "Line 7: trains came every 4:29 and the fullest carried 44% of capacity. 2 more trains shorten the headway H = cycle / fleet (fleet 9 to 11). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 102
+     },
+     {
+      "id": "controllers",
+      "target": "4",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line 4",
+      "why": "Line 4: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 14
+     },
+     {
+      "id": "controllers",
+      "target": "L",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line L",
+      "why": "Line L: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 23
+     }
+    ],
+    "lostPct": 3.1,
+    "closures": 0,
+    "budgetAfter": 1302
+   },
+   {
+    "wave": 2,
+    "name": "Bad Morning Downtown",
+    "buys": [
+     {
+      "id": "platform",
+      "target": "c610",
+      "count": 1,
+      "cost": 200,
+      "name": "Platform Extension: Grand Central-42 St",
+      "why": "Grand Central-42 St: the platform peaked at 560 riders against room for K = 560. A full platform stops the stairs, and the queue backs up to the street. Each upgrade adds 40% more room.",
+      "saved": 8
+     },
+     {
+      "id": "controllers",
+      "target": "A",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line A",
+      "why": "Line A: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 14
+     },
+     {
+      "id": "stairs",
+      "target": "c611",
+      "count": 1,
+      "cost": 140,
+      "name": "Wider Stairs: Times Sq-42 St",
+      "why": "Times Sq-42 St: the stairs, the second queue after the gates, ran at rho = 0.61 with a 4 s mean wait. This is a transfer station, so the upgrade also widens the passages between platforms, where changing riders queue; that is where most of the gain comes from. Each upgrade makes them 35% faster.",
+      "saved": 8
+     },
+     {
+      "id": "trains",
+      "target": "E",
+      "count": 1,
+      "cost": 260,
+      "name": "Add Train: line E",
+      "why": "Line E: trains came every 4:36 and the fullest carried 30% of capacity. One more train shortens the headway H = cycle / fleet (fleet 13 to 14). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 13
+     },
+     {
+      "id": "controllers",
+      "target": "E",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line E",
+      "why": "Line E: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 13
+     },
+     {
+      "id": "controllers",
+      "target": "4",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line 4",
+      "why": "Line 4: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 4
+     },
+     {
+      "id": "trains",
+      "target": "4",
+      "count": 1,
+      "cost": 260,
+      "name": "Add Train: line 4",
+      "why": "Line 4: trains came every 4:35 and the fullest carried 30% of capacity. One more train shortens the headway H = cycle / fleet (fleet 15 to 16). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 15
+     },
+     {
+      "id": "controllers",
+      "target": "1",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line 1",
+      "why": "Line 1: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 1
+     }
+    ],
+    "lostPct": 3.5,
+    "closures": 0,
+    "budgetAfter": 761
+   },
+   {
+    "wave": 3,
+    "name": "L Train Shutdown",
+    "buys": [
+     {
+      "id": "controllers",
+      "target": "4",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line 4",
+      "why": "Line 4: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 12
+     },
+     {
+      "id": "trains",
+      "target": "E",
+      "count": 1,
+      "cost": 260,
+      "name": "Add Train: line E",
+      "why": "Line E: trains came every 4:16 and the fullest carried 19% of capacity. One more train shortens the headway H = cycle / fleet (fleet 14 to 15). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 35
+     },
+     {
+      "id": "trains",
+      "target": "4",
+      "count": 1,
+      "cost": 260,
+      "name": "Add Train: line 4",
+      "why": "Line 4: trains came every 4:18 and the fullest carried 27% of capacity. One more train shortens the headway H = cycle / fleet (fleet 16 to 17). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 47
+     },
+     {
+      "id": "controllers",
+      "target": "7",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line 7",
+      "why": "Line 7: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 10
+     }
+    ],
+    "lostPct": 5.3,
+    "closures": 0,
+    "budgetAfter": 655
+   },
+   {
+    "wave": 4,
+    "name": "The Blizzard",
+    "buys": [
+     {
+      "id": "trains",
+      "target": "1",
+      "count": 1,
+      "cost": 260,
+      "name": "Add Train: line 1",
+      "why": "Line 1: trains came every 4:21 and the fullest carried 22% of capacity. One more train shortens the headway H = cycle / fleet (fleet 13 to 14). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 104
+     },
+     {
+      "id": "controllers",
+      "target": "4",
+      "count": 1,
+      "cost": 70,
+      "name": "Platform Controllers: line 4",
+      "why": "Line 4: dwell time grows with every rider boarding, and a long dwell holds up every train behind it. Platform controllers cut dwell 40% for this wave, which shortens the round trip and so the headway.",
+      "saved": 23
+     },
+     {
+      "id": "trains",
+      "target": "A",
+      "count": 1,
+      "cost": 260,
+      "name": "Add Train: line A",
+      "why": "Line A: trains came every 5:02 and the fullest carried 35% of capacity. One more train shortens the headway H = cycle / fleet (fleet 16 to 17). Trains were not full, so the gain is time: the mean platform wait is about H / 2, and fewer riders run out of patience.",
+      "saved": 56
+     }
+    ],
+    "lostPct": 8.4,
+    "closures": 0,
+    "budgetAfter": 539
+   }
+  ]
+ }
+}

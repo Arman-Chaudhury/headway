@@ -152,6 +152,9 @@ function build(spec: LevelSpec) {
   const lines = spec.lines.map((l) => {
     const seq = cut(l.route, l.from, l.to);
     const ids: string[] = [];
+    const dist = new Map<string, number>();
+    let run = 0;
+    let prevStop: StopInfo | null = null;
     for (const g of seq) {
       const s = stops.get(g);
       if (!s) throw new Error(`stop ${g} missing from the stations dataset`);
@@ -160,14 +163,30 @@ function build(spec: LevelSpec) {
       if (!n) nodes.set(id, (n = { id, name: s.name, gtfs: [], lat: s.lat, lon: s.lon, routes: new Set() }));
       if (!n.gtfs.includes(g)) n.gtfs.push(g);
       n.routes.add(l.id);
-      ids.push(id);
+      if (prevStop) run += haversine(prevStop, s);
+      prevStop = s;
+      if (!dist.has(id)) dist.set(id, run);
+      if (ids[ids.length - 1] !== id) ids.push(id);
     }
     let express: string[] | undefined;
     if (l.expressRoute) {
       express = cut(l.expressRoute, l.from, l.to).map((g) => `c${stops.get(g)!.complex}`);
     }
-    return { spec: l, ids, express };
+    return { spec: l, ids, express, dist };
   });
+  // line-level network: keep transfers, terminals and each line's busiest stops
+  if (spec.coarse) {
+    const entries = (id: string) => (weekly.get(id.slice(1)) ?? 0) / 5;
+    const keep = new Set<string>();
+    for (const n of nodes.values()) if (n.routes.size >= 2) keep.add(n.id);
+    for (const l of lines) {
+      keep.add(l.ids[0]);
+      keep.add(l.ids[l.ids.length - 1]);
+      [...l.ids].sort((a, b) => entries(b) - entries(a)).slice(0, spec.coarse.topPerLine).forEach((id) => keep.add(id));
+    }
+    for (const l of lines) l.ids = l.ids.filter((id) => keep.has(id));
+    for (const id of [...nodes.keys()]) if (!keep.has(id)) nodes.delete(id);
+  }
   // a complex's position: the first stop's coordinates (complexes are compact)
   // project to meters, rotate, then fit to the board
   const lat0 = [...nodes.values()].reduce((a, n) => a + n.lat, 0) / nodes.size;
@@ -249,6 +268,10 @@ function build(spec: LevelSpec) {
 
   // demand: weekday entries per complex -> riders per second at the peak hour, scaled for play
   const entries = (id: string) => (weekly.get(id.slice(1)) ?? 0) / 5;
+  // two complexes with the same name (14 St, 34 St-Penn Station): add their lines
+  const nameCount = new Map<string, number>();
+  for (const n of nodes.values()) nameCount.set(n.name, (nameCount.get(n.name) ?? 0) + 1);
+  for (const n of nodes.values()) if (nameCount.get(n.name)! > 1) n.name = `${n.name} (${[...n.routes].join(' ')})`;
   const stations = [...nodes.values()].map((n) => {
     const daily = entries(n.id);
     const over = spec.overrides?.[n.id] ?? {};
@@ -275,7 +298,10 @@ function build(spec: LevelSpec) {
         const b = nodes.get(seq[i])!;
         const sa = stops.get(a.gtfs[0])!;
         const sb = stops.get(b.gtfs[0])!;
-        segments.push({ a: a.id, b: b.id, length: Math.max(300, Math.round(haversine(sa, sb) * 1.12)) });
+        // distance along the route when known, else straight line plus a curve allowance
+        const owner = lines.find((l) => l.dist.has(a.id) && l.dist.has(b.id));
+        const along = owner ? Math.abs(owner.dist.get(b.id)! - owner.dist.get(a.id)!) : 0;
+        segments.push({ a: a.id, b: b.id, length: Math.max(300, Math.round(along > 0 ? along : haversine(sa, sb) * 1.12)) });
       }
     }
   }

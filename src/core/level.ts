@@ -205,6 +205,11 @@ export function clockString(sec: number): string {
   return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}`;
 }
 
+/** The seed the game uses for a wave, so solutions and reports replay what the player saw. */
+export function gameSeed(level: LevelDef, wave: number): number {
+  return 1000 * level.num + wave + 1;
+}
+
 /** Build the engine scenario for the current wave, with every purchased upgrade applied. */
 export function buildScenario(level: LevelDef, state: LevelState, seed: number): Scenario {
   const wave = level.waves[state.wave];

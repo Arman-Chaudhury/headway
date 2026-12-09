@@ -28,6 +28,8 @@ export interface LevelSpec {
   /** Hand-placed schematic coordinates by station complex id (c###). */
   coords?: Record<string, [number, number]>;
   overrides?: Record<string, Record<string, unknown>>;
+  /** Line-level network: keep transfers, terminals and the top stations per line. */
+  coarse?: { topPerLine: number };
 }
 
 export const LEVEL_SPECS: LevelSpec[] = [
@@ -105,6 +107,48 @@ export const LEVEL_SPECS: LevelSpec[] = [
       c221: [280, 780], // 21 St-Queensbridge
       c222: [215, 780], // Roosevelt Island
       c223: [150, 780], // Lexington Av/63 St
+    },
+  },
+  {
+    // the whole system at line level: six trunk routes, transfers and busiest stops only
+    id: '06-system',
+    lines: [
+      { id: '1', route: '1', from: '101', to: '142' },
+      { id: '4', route: '4', from: '401', to: '250' },
+      { id: 'A', route: 'A', from: 'A02', to: 'A55' },
+      { id: 'E', route: 'E', from: 'G05', to: 'E01' },
+      { id: '7', route: '7', from: '726', to: '701' },
+      { id: 'L', route: 'L', from: 'L01', to: 'L29' },
+    ],
+    box: [140, 150, 1360, 900],
+    coarse: { topPerLine: 3 },
+    coords: {
+      c143: [290, 259],
+      c293: [570, 259],
+      c378: [860, 259],
+      c605: [430, 319],
+      c614: [430, 383],
+      c471: [200, 448],
+      c611: [430, 448],
+      c610: [860, 448],
+      c606: [1000, 379],
+      c616: [1150, 379],
+      c447: [1310, 379],
+      c278: [1250, 517],
+      c164: [360, 525],
+      c318: [530, 525],
+      c618: [360, 603],
+      c601: [530, 603],
+      c602: [860, 603],
+      c167: [360, 667],
+      c169: [360, 723],
+      c624: [360, 779],
+      c635: [530, 826],
+      c628: [690, 779],
+      c345: [900, 830],
+      c621: [1070, 714],
+      c188: [1290, 775],
+      c138: [1150, 830],
     },
   },
 ];

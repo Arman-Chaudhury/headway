@@ -1,0 +1,613 @@
+{
+ "generated": "scripts/build-data.ts from MTA open data. Do not edit by hand; edit scripts/level-specs.ts.",
+ "sources": [
+  "data.ny.gov 39hk-dx4f MTA Subway Stations",
+  "MTA GTFS static subway feed",
+  "data.ny.gov wujg-7c2s MTA Subway Hourly Ridership, weekdays 2024-10-07 to 2024-10-11"
+ ],
+ "stations": [
+  {
+   "id": "c293",
+   "name": "Van Cortlandt Park-242 St",
+   "gtfs": [
+    "101"
+   ],
+   "routes": [
+    "1"
+   ],
+   "weekdayEntries": 5159,
+   "x": 570,
+   "y": 259
+  },
+  {
+   "id": "c605",
+   "name": "168 St-Washington Hts",
+   "gtfs": [
+    "112",
+    "A09"
+   ],
+   "routes": [
+    "1",
+    "A"
+   ],
+   "weekdayEntries": 19254,
+   "x": 430,
+   "y": 319
+  },
+  {
+   "id": "c614",
+   "name": "59 St-Columbus Circle",
+   "gtfs": [
+    "125",
+    "A24"
+   ],
+   "routes": [
+    "1",
+    "A"
+   ],
+   "weekdayEntries": 59437,
+   "x": 430,
+   "y": 383
+  },
+  {
+   "id": "c611",
+   "name": "Times Sq-42 St",
+   "gtfs": [
+    "127",
+    "A27",
+    "725"
+   ],
+   "routes": [
+    "1",
+    "A",
+    "E",
+    "7"
+   ],
+   "weekdayEntries": 145592,
+   "x": 430,
+   "y": 448
+  },
+  {
+   "id": "c318",
+   "name": "34 St-Penn Station (1)",
+   "gtfs": [
+    "128"
+   ],
+   "routes": [
+    "1"
+   ],
+   "weekdayEntries": 56177,
+   "x": 530,
+   "y": 525
+  },
+  {
+   "id": "c601",
+   "name": "14 St (1 L)",
+   "gtfs": [
+    "132",
+    "L02"
+   ],
+   "routes": [
+    "1",
+    "L"
+   ],
+   "weekdayEntries": 33994,
+   "x": 530,
+   "y": 603
+  },
+  {
+   "id": "c635",
+   "name": "South Ferry",
+   "gtfs": [
+    "142"
+   ],
+   "routes": [
+    "1"
+   ],
+   "weekdayEntries": 22045,
+   "x": 530,
+   "y": 826
+  },
+  {
+   "id": "c378",
+   "name": "Woodlawn",
+   "gtfs": [
+    "401"
+   ],
+   "routes": [
+    "4"
+   ],
+   "weekdayEntries": 4994,
+   "x": 860,
+   "y": 259
+  },
+  {
+   "id": "c610",
+   "name": "Grand Central-42 St",
+   "gtfs": [
+    "631",
+    "723"
+   ],
+   "routes": [
+    "4",
+    "7"
+   ],
+   "weekdayEntries": 117454,
+   "x": 860,
+   "y": 448
+  },
+  {
+   "id": "c602",
+   "name": "14 St-Union Sq",
+   "gtfs": [
+    "635",
+    "L03"
+   ],
+   "routes": [
+    "4",
+    "L"
+   ],
+   "weekdayEntries": 77183,
+   "x": 860,
+   "y": 603
+  },
+  {
+   "id": "c628",
+   "name": "Fulton St",
+   "gtfs": [
+    "418",
+    "A38"
+   ],
+   "routes": [
+    "4",
+    "A"
+   ],
+   "weekdayEntries": 67303,
+   "x": 690,
+   "y": 779
+  },
+  {
+   "id": "c345",
+   "name": "Crown Hts-Utica Av",
+   "gtfs": [
+    "250"
+   ],
+   "routes": [
+    "4"
+   ],
+   "weekdayEntries": 17514,
+   "x": 900,
+   "y": 830
+  },
+  {
+   "id": "c143",
+   "name": "Inwood-207 St",
+   "gtfs": [
+    "A02"
+   ],
+   "routes": [
+    "A"
+   ],
+   "weekdayEntries": 6588,
+   "x": 290,
+   "y": 259
+  },
+  {
+   "id": "c164",
+   "name": "34 St-Penn Station (A E)",
+   "gtfs": [
+    "A28"
+   ],
+   "routes": [
+    "A",
+    "E"
+   ],
+   "weekdayEntries": 60994,
+   "x": 360,
+   "y": 525
+  },
+  {
+   "id": "c618",
+   "name": "14 St (A E L)",
+   "gtfs": [
+    "A31",
+    "L01"
+   ],
+   "routes": [
+    "A",
+    "E",
+    "L"
+   ],
+   "weekdayEntries": 38288,
+   "x": 360,
+   "y": 603
+  },
+  {
+   "id": "c167",
+   "name": "W 4 St-Wash Sq",
+   "gtfs": [
+    "A32"
+   ],
+   "routes": [
+    "A",
+    "E"
+   ],
+   "weekdayEntries": 34817,
+   "x": 360,
+   "y": 667
+  },
+  {
+   "id": "c169",
+   "name": "Canal St",
+   "gtfs": [
+    "A34"
+   ],
+   "routes": [
+    "A",
+    "E"
+   ],
+   "weekdayEntries": 13791,
+   "x": 360,
+   "y": 723
+  },
+  {
+   "id": "c624",
+   "name": "Chambers St",
+   "gtfs": [
+    "A36",
+    "E01"
+   ],
+   "routes": [
+    "A",
+    "E"
+   ],
+   "weekdayEntries": 48683,
+   "x": 360,
+   "y": 779
+  },
+  {
+   "id": "c621",
+   "name": "Broadway Junction",
+   "gtfs": [
+    "A51",
+    "L22"
+   ],
+   "routes": [
+    "A",
+    "L"
+   ],
+   "weekdayEntries": 6240,
+   "x": 1070,
+   "y": 714
+  },
+  {
+   "id": "c188",
+   "name": "Euclid Av",
+   "gtfs": [
+    "A55"
+   ],
+   "routes": [
+    "A"
+   ],
+   "weekdayEntries": 8444,
+   "x": 1290,
+   "y": 775
+  },
+  {
+   "id": "c278",
+   "name": "Jamaica Center-Parsons/Archer",
+   "gtfs": [
+    "G05"
+   ],
+   "routes": [
+    "E"
+   ],
+   "weekdayEntries": 25055,
+   "x": 1250,
+   "y": 517
+  },
+  {
+   "id": "c616",
+   "name": "Jackson Hts-Roosevelt Av",
+   "gtfs": [
+    "G14",
+    "710"
+   ],
+   "routes": [
+    "E",
+    "7"
+   ],
+   "weekdayEntries": 47583,
+   "x": 1150,
+   "y": 379
+  },
+  {
+   "id": "c606",
+   "name": "Court Sq-23 St",
+   "gtfs": [
+    "F09",
+    "719"
+   ],
+   "routes": [
+    "E",
+    "7"
+   ],
+   "weekdayEntries": 21873,
+   "x": 1000,
+   "y": 379
+  },
+  {
+   "id": "c471",
+   "name": "34 St-Hudson Yards",
+   "gtfs": [
+    "726"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 20767,
+   "x": 200,
+   "y": 448
+  },
+  {
+   "id": "c447",
+   "name": "Flushing-Main St",
+   "gtfs": [
+    "701"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 49208,
+   "x": 1310,
+   "y": 379
+  },
+  {
+   "id": "c138",
+   "name": "Canarsie-Rockaway Pkwy",
+   "gtfs": [
+    "L29"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 2115,
+   "x": 1150,
+   "y": 830
+  }
+ ],
+ "lines": [
+  {
+   "id": "1",
+   "route": "1",
+   "stations": [
+    "c293",
+    "c605",
+    "c614",
+    "c611",
+    "c318",
+    "c601",
+    "c635"
+   ]
+  },
+  {
+   "id": "4",
+   "route": "4",
+   "stations": [
+    "c378",
+    "c610",
+    "c602",
+    "c628",
+    "c345"
+   ]
+  },
+  {
+   "id": "A",
+   "route": "A",
+   "stations": [
+    "c143",
+    "c605",
+    "c614",
+    "c611",
+    "c164",
+    "c618",
+    "c167",
+    "c169",
+    "c624",
+    "c628",
+    "c621",
+    "c188"
+   ]
+  },
+  {
+   "id": "E",
+   "route": "E",
+   "stations": [
+    "c278",
+    "c616",
+    "c606",
+    "c611",
+    "c164",
+    "c618",
+    "c167",
+    "c169",
+    "c624"
+   ]
+  },
+  {
+   "id": "7",
+   "route": "7",
+   "stations": [
+    "c471",
+    "c611",
+    "c610",
+    "c606",
+    "c616",
+    "c447"
+   ]
+  },
+  {
+   "id": "L",
+   "route": "L",
+   "stations": [
+    "c618",
+    "c601",
+    "c602",
+    "c621",
+    "c138"
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "a": "c293",
+   "b": "c605",
+   "length": 6514
+  },
+  {
+   "a": "c605",
+   "b": "c614",
+   "length": 8916
+  },
+  {
+   "a": "c614",
+   "b": "c611",
+   "length": 1522
+  },
+  {
+   "a": "c611",
+   "b": "c318",
+   "length": 624
+  },
+  {
+   "a": "c318",
+   "b": "c601",
+   "length": 1594
+  },
+  {
+   "a": "c601",
+   "b": "c635",
+   "length": 4203
+  },
+  {
+   "a": "c378",
+   "b": "c610",
+   "length": 17192
+  },
+  {
+   "a": "c610",
+   "b": "c602",
+   "length": 2199
+  },
+  {
+   "a": "c602",
+   "b": "c628",
+   "length": 3227
+  },
+  {
+   "a": "c628",
+   "b": "c345",
+   "length": 8976
+  },
+  {
+   "a": "c143",
+   "b": "c605",
+   "length": 3725
+  },
+  {
+   "a": "c611",
+   "b": "c164",
+   "length": 638
+  },
+  {
+   "a": "c164",
+   "b": "c618",
+   "length": 1447
+  },
+  {
+   "a": "c618",
+   "b": "c167",
+   "length": 957
+  },
+  {
+   "a": "c167",
+   "b": "c169",
+   "length": 1341
+  },
+  {
+   "a": "c169",
+   "b": "c624",
+   "length": 798
+  },
+  {
+   "a": "c624",
+   "b": "c628",
+   "length": 442
+  },
+  {
+   "a": "c628",
+   "b": "c621",
+   "length": 10040
+  },
+  {
+   "a": "c621",
+   "b": "c188",
+   "length": 2820
+  },
+  {
+   "a": "c278",
+   "b": "c616",
+   "length": 9389
+  },
+  {
+   "a": "c616",
+   "b": "c606",
+   "length": 4624
+  },
+  {
+   "a": "c606",
+   "b": "c611",
+   "length": 4458
+  },
+  {
+   "a": "c471",
+   "b": "c611",
+   "length": 1199
+  },
+  {
+   "a": "c611",
+   "b": "c610",
+   "length": 1082
+  },
+  {
+   "a": "c610",
+   "b": "c606",
+   "length": 3143
+  },
+  {
+   "a": "c616",
+   "b": "c447",
+   "length": 5399
+  },
+  {
+   "a": "c618",
+   "b": "c601",
+   "length": 558
+  },
+  {
+   "a": "c601",
+   "b": "c602",
+   "length": 584
+  },
+  {
+   "a": "c602",
+   "b": "c621",
+   "length": 10889
+  },
+  {
+   "a": "c621",
+   "b": "c138",
+   "length": 3654
+  }
+ ]
+}

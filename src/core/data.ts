@@ -19,6 +19,9 @@ import w4 from '../../data/waves/04-tsq.json';
 import l5 from '../../data/levels/05-qbl.json';
 import g5 from '../../data/levels/05-qbl.stations.json';
 import w5 from '../../data/waves/05-qbl.json';
+import l6 from '../../data/levels/06-system.json';
+import g6 from '../../data/levels/06-system.stations.json';
+import w6 from '../../data/waves/06-system.json';
 
 export interface GeneratedStations {
   stations: { id: string; name: string; gtfs: string[]; routes: string[]; weekdayEntries: number; x: number; y: number; label?: 'n' | 's' }[];
@@ -105,6 +108,7 @@ export const LEVELS: LevelDef[] = [
   generated(l3, g3, w3),
   generated(l4, g4, w4),
   generated(l5, g5, w5),
+  generated(l6, g6, w6),
 ];
 
 export function levelById(id: string): LevelDef | undefined {

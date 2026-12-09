@@ -23,7 +23,7 @@
   },
   {
    "id": "c316",
-   "name": "50 St",
+   "name": "50 St (1)",
    "gtfs": [
     "126"
    ],
@@ -57,7 +57,7 @@
   },
   {
    "id": "c318",
-   "name": "34 St-Penn Station",
+   "name": "34 St-Penn Station (1)",
    "gtfs": [
     "128"
    ],
@@ -70,7 +70,7 @@
   },
   {
    "id": "c319",
-   "name": "28 St",
+   "name": "28 St (1)",
    "gtfs": [
     "129"
    ],
@@ -122,7 +122,7 @@
   },
   {
    "id": "c13",
-   "name": "28 St",
+   "name": "28 St (R)",
    "gtfs": [
     "R18"
    ],
@@ -189,7 +189,7 @@
   },
   {
    "id": "c162",
-   "name": "50 St",
+   "name": "50 St (C)",
    "gtfs": [
     "A25"
    ],
@@ -202,7 +202,7 @@
   },
   {
    "id": "c164",
-   "name": "34 St-Penn Station",
+   "name": "34 St-Penn Station (C)",
    "gtfs": [
     "A28"
    ],
@@ -285,87 +285,87 @@
   {
    "a": "c614",
    "b": "c316",
-   "length": 832
+   "length": 743
   },
   {
    "a": "c316",
    "b": "c611",
-   "length": 872
+   "length": 779
   },
   {
    "a": "c611",
    "b": "c318",
-   "length": 699
+   "length": 624
   },
   {
    "a": "c318",
    "b": "c319",
-   "length": 450
+   "length": 401
   },
   {
    "a": "c9",
    "b": "c10",
-   "length": 678
+   "length": 605
   },
   {
    "a": "c10",
    "b": "c611",
-   "length": 656
+   "length": 622
   },
   {
    "a": "c611",
    "b": "c607",
-   "length": 714
+   "length": 577
   },
   {
    "a": "c607",
    "b": "c13",
-   "length": 512
+   "length": 457
   },
   {
    "a": "c471",
    "b": "c611",
-   "length": 1362
+   "length": 1199
   },
   {
    "a": "c611",
    "b": "c609",
-   "length": 553
+   "length": 516
   },
   {
    "a": "c609",
    "b": "c610",
-   "length": 633
+   "length": 565
   },
   {
    "a": "c610",
    "b": "c464",
-   "length": 2386
+   "length": 2130
   },
   {
    "a": "c611",
    "b": "c610",
-   "length": 1183
+   "length": 1082
   },
   {
    "a": "c614",
    "b": "c162",
-   "length": 816
+   "length": 741
   },
   {
    "a": "c162",
    "b": "c611",
-   "length": 904
+   "length": 654
   },
   {
    "a": "c611",
    "b": "c164",
-   "length": 670
+   "length": 638
   },
   {
    "a": "c164",
    "b": "c165",
-   "length": 908
+   "length": 810
   }
  ]
 }

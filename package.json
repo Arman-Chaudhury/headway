@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "data": "tsx scripts/build-data.ts",
     "balance": "tsx scripts/balance.ts",
+    "solutions": "tsx scripts/solutions.ts",
     "shots": "PLAYWRIGHT_BROWSERS_PATH=0 tsx scripts/screenshots.ts"
   },
   "dependencies": {

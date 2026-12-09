@@ -6,6 +6,7 @@
 import { LEVELS } from '../src/core/data';
 import { buildScenario, buy, canBuy, newLevelState, settleWave, UPGRADES, type LevelDef, type LevelState } from '../src/core/level';
 import { Sim } from '../src/sim';
+import { solveWave } from '../src/core/solver';
 
 type Strategy = (level: LevelDef, state: LevelState, last: Sim | null) => void;
 
@@ -44,36 +45,7 @@ const strategies: Record<string, Strategy> = {
   },
   // tries each sensible purchase in a headless trial run and keeps the one that helps most
   oracle: (level, state) => {
-    const trial = () => {
-      const sim = new Sim(buildScenario(level, state, 777));
-      sim.runToEnd();
-      const m = sim.m;
-      return { sim, score: (m.arrived ? m.lost / m.arrived : 0) + 0.08 * m.closures };
-    };
-    const wave = level.waves[state.wave];
-    let cur = trial();
-    for (let step = 0; step < 8 && cur.score > 0.03; step++) {
-      const worst = [...cur.sim.stations].sort((a, b) => b.stats.lost + b.stats.closures * 300 - (a.stats.lost + a.stats.closures * 300)).slice(0, 4);
-      const cands: [string, string][] = [];
-      for (const st of worst) for (const id of ['turnstiles', 'stairs', 'platform']) cands.push([id, st.id]);
-      for (const l of level.lines) for (const id of ['trains', 'cars', 'controllers', 'express']) cands.push([id, l.id]);
-      cands.push(['signals', 'all']);
-      if (wave.events.some((e) => e.type === 'closure')) cands.push(['bus', 'all']);
-      let best: { id: string; t: string; score: number } | null = null;
-      for (const [id, t] of cands) {
-        if (!canBuy(level, state, id, t).ok) continue;
-        const saved = JSON.stringify(state);
-        buy(level, state, id, t);
-        const r = trial();
-        Object.assign(state, JSON.parse(saved));
-        const cost = UPGRADES.find((u) => u.id === id)!.cost;
-        const gain = (cur.score - r.score) / cost;
-        if (gain > 0 && (!best || gain > (cur.score - best.score) / UPGRADES.find((u) => u.id === best!.id)!.cost)) best = { id, t, score: r.score };
-      }
-      if (!best) break;
-      buy(level, state, best.id, best.t);
-      cur = trial();
-    }
+    solveWave(level, state);
   },
   // sizes each stage against the forecast peak using the queueing formulas
   planner: (level, state) => {

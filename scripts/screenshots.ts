@@ -27,6 +27,13 @@ const shots: Shot[] = [
   { name: 'l3-closure', url: '?level=03-7&wave=3', wait: 600, act: `__hw.buyFor('bus','all'); __hw.startWave(); __hw.fastForward(900)` },
   { name: 'l4-wave', url: '?level=04-tsq&wave=2', wait: 600, act: `__hw.startWave(); __hw.fastForward(900); __hw.select({kind:'station', idx:2})` },
   { name: 'l5-build', url: '?level=05-qbl&wave=0', wait: 1500, act: `__hw.select({kind:'line', idx:0})` },
+  { name: 'l6-build', url: '?level=06-system&wave=3', wait: 1500 },
+  { name: 'l6-wave', url: '?level=06-system&wave=3', wait: 600, act: `__hw.startWave(); __hw.fastForward(1200); __hw.select({kind:'line', idx:2})` },
+  { name: 'report', url: '?level=03-7&wave=0', wait: 5000, act: `__hw.startWave(); __hw.fastForward(4000)` },
+  { name: 'prof-settings', url: '?settings', wait: 1200, pre: `localStorage.setItem('headway.professor.v1', '51766baac59d21ec63d0ac27a5f3d46d75814385a96b98759a5fd583b4c5248e')` },
+  { name: 'prof-levels', url: '?levels', wait: 1500, pre: `localStorage.setItem('headway.professor.v1', '51766baac59d21ec63d0ac27a5f3d46d75814385a96b98759a5fd583b4c5248e'); localStorage.removeItem('headway.progress.v1')` },
+  { name: 'prof-solution', url: '?levels', wait: 1500, act: `__ls.showSolution('04-tsq')`, pre: `localStorage.setItem('headway.professor.v1', '51766baac59d21ec63d0ac27a5f3d46d75814385a96b98759a5fd583b4c5248e')` },
+  { name: 'prof-build', url: '?level=05-qbl&wave=0', wait: 1500, pre: `localStorage.setItem('headway.professor.v1', '51766baac59d21ec63d0ac27a5f3d46d75814385a96b98759a5fd583b4c5248e')` },
   { name: 'l5-wave', url: '?level=05-qbl&wave=1', wait: 600, act: `__hw.startWave(); __hw.fastForward(1000)` },
 ];
 const only = process.argv[2];
@@ -47,6 +54,7 @@ for (const [w, h] of [[1920, 1080], [1280, 720]]) {
     }
     await page.waitForTimeout(s.wait ?? 1000);
     await page.screenshot({ path: `${out}/${s.name}-${w}.png` });
+    if (s.pre) await page.evaluate(`localStorage.removeItem('headway.professor.v1')`);
   }
   await page.close();
 }
