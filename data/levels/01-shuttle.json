@@ -1,0 +1,32 @@
+{
+  "id": "01-shuttle",
+  "num": 1,
+  "title": "42 St Shuttle",
+  "subtitle": "Times Sq to Grand Central",
+  "blurb": "Two stations, one short tunnel. Learn how headway and train size set capacity, and what an overflowing platform looks like.",
+  "source": "Stations: MTA Subway Stations (data.ny.gov 39hk-dx4f), GTFS stop IDs 902 and 901.",
+  "scale": 1.35,
+  "detail": true,
+  "stations": [
+    { "id": "902", "name": "Times Sq-42 St", "gtfs": ["902"], "x": 330, "y": 330, "label": "n",
+      "turnstiles": 6, "turnstileRate": 0.42, "stairs": 4, "stairsRate": 0.95, "platformK": 420, "closeBacklog": 260,
+      "rate": 1.05, "attract": 1 },
+    { "id": "901", "name": "Grand Central-42 St", "gtfs": ["901"], "x": 1110, "y": 330, "label": "n",
+      "turnstiles": 6, "turnstileRate": 0.42, "stairs": 3, "stairsRate": 0.95, "platformK": 420, "closeBacklog": 260,
+      "rate": 0.95, "attract": 1 }
+  ],
+  "lines": [
+    { "id": "S", "label": "S", "shape": "pill", "stations": ["902", "901"],
+      "fleet": 2, "maxFleet": 4, "cars": 4, "maxCars": 6, "capPerCar": 140,
+      "turnback": 50, "dwellBase": 22, "dwellPerBoard": 0.05, "dwellPerAlight": 0.035, "vmax": 13 }
+  ],
+  "segments": [{ "a": "902", "b": "901", "length": 700 }],
+  "sMin": 60,
+  "budget": 400,
+  "income": { "perWave": 200, "perRider": 0.04 },
+  "lose": { "maxClosures": 2, "maxLostPct": 0.10 },
+  "riders": { "patienceMedian": 540, "patienceSigma": 0.5, "balkQ0": 80, "balkQ1": 240 },
+  "closeCooldown": 300,
+  "warmup": 600,
+  "upgrades": ["trains", "cars", "turnstiles", "stairs", "platform", "controllers"]
+}

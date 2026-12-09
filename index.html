@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Headway: Subway Control</title>
+    <meta name="description" content="Run the subway control room. A wave-based NYC subway management game where every mechanic is a real queueing model." />
+    <meta property="og:title" content="Headway: Subway Control" />
+    <meta property="og:description" content="Run the subway control room. Every mechanic is a real queueing model: Erlang C turnstiles, batch-server trains, bunching." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="og.png" />
+    <meta name="theme-color" content="#040609" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/jetbrains-mono-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face { font-family: 'HW Sign'; src: url('fonts/barlow-condensed-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: block; }
+      @font-face { font-family: 'HW Sign'; src: url('fonts/barlow-condensed-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: block; }
+      @font-face { font-family: 'HW Sign'; src: url('fonts/barlow-condensed-latin-800-normal.woff2') format('woff2'); font-weight: 800; font-display: block; }
+      @font-face { font-family: 'HW Mono'; src: url('fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: block; }
+      @font-face { font-family: 'HW Mono'; src: url('fonts/jetbrains-mono-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: block; }
+      html, body { margin: 0; height: 100%; background: #040609; overflow: hidden; }
+      #game { position: fixed; inset: 0; }
+      #loader {
+        position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: #040609; color: #e9edf1; font-family: 'HW Sign', sans-serif; letter-spacing: 0.2em; z-index: 10;
+        transition: opacity 0.5s ease;
+      }
+      #loader .word { font-weight: 800; font-size: 44px; }
+      #loader .bar { margin-top: 22px; width: 260px; height: 8px; background: #0b0f13; border: 2px solid #000; display: flex; gap: 2px; padding: 2px; }
+      #loader .bar span { flex: 1; background: #161b21; }
+      #loader .bar span.on { background: #2fe0bd; }
+      #loader .note { margin-top: 14px; font-family: 'HW Mono', monospace; font-size: 12px; color: #7b8692; letter-spacing: 0.1em; }
+      #loader.done { opacity: 0; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <div id="loader">
+      <div class="word">HEADWAY</div>
+      <div class="bar"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="note">ENERGIZING THE BOARD</div>
+    </div>
+    <div id="game"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

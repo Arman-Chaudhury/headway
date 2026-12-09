@@ -1,0 +1,7 @@
+node_modules/
+dist/
+data/raw/*.zip
+data/raw/gtfs/
+shots/
+test-results/
+.DS_Store

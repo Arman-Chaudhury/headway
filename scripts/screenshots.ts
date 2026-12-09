@@ -1,0 +1,43 @@
+// Takes review screenshots of every screen at 1280x720 and 1920x1080.
+//   npm run shots            (starts its own dev server)
+import { chromium } from '@playwright/test';
+import { createServer } from 'vite';
+import { mkdirSync } from 'node:fs';
+
+const out = 'shots';
+mkdirSync(out, { recursive: true });
+const server = await createServer({ server: { port: 5199, strictPort: true }, logLevel: 'error' });
+await server.listen();
+const base = 'http://localhost:5199/';
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist'] });
+
+type Shot = { name: string; url: string; wait?: number; act?: string };
+const shots: Shot[] = [
+  { name: 'lab', url: '?lab', wait: 2500 },
+  { name: 'title', url: '', wait: 3500 },
+  { name: 'levels', url: '?levels', wait: 1500 },
+  { name: 'build', url: '?level=01-shuttle&wave=1', wait: 1800, act: `__hw.select({kind:'station', idx:1})` },
+  { name: 'wave', url: '?level=01-shuttle&wave=1', wait: 600, act: `__hw.startWave(); __hw.fastForward(1080); __hw.select({kind:'line', idx:0})` },
+  { name: 'wave-burst', url: '?level=01-shuttle&wave=2', wait: 600, act: `__hw.startWave(); __hw.fastForward(1020); __hw.select({kind:'station', idx:0})` },
+  { name: 'settings', url: '?settings', wait: 1200 },
+];
+const only = process.argv[2];
+for (const [w, h] of [[1920, 1080], [1280, 720]]) {
+  const page = await browser.newPage({ viewport: { width: w, height: h } });
+  page.on('pageerror', (e) => console.log('PAGE ERROR', e.message));
+  page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
+  for (const s of shots) {
+    if (only && !s.name.startsWith(only)) continue;
+    await page.goto(base + s.url);
+    await page.waitForTimeout(1200);
+    if (s.act) {
+      await page.evaluate(s.act);
+    }
+    await page.waitForTimeout(s.wait ?? 1000);
+    await page.screenshot({ path: `${out}/${s.name}-${w}.png` });
+  }
+  await page.close();
+}
+await browser.close();
+await server.close();
+console.log('saved to', out);

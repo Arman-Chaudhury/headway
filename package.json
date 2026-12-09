@@ -1,0 +1,30 @@
+{
+  "name": "headway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A wave-based NYC subway control game where every mechanic is a real queueing model.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "data": "tsx scripts/build-data.ts",
+    "balance": "tsx scripts/balance.ts",
+    "shots": "PLAYWRIGHT_BROWSERS_PATH=0 tsx scripts/screenshots.ts"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
