@@ -5,3 +5,4 @@ data/raw/gtfs/
 shots/
 test-results/
 .DS_Store
+data/raw/ridership/

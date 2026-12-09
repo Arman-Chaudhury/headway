@@ -1,0 +1,465 @@
+{
+ "generated": "scripts/build-data.ts from MTA open data. Do not edit by hand; edit scripts/level-specs.ts.",
+ "sources": [
+  "data.ny.gov 39hk-dx4f MTA Subway Stations",
+  "MTA GTFS static subway feed",
+  "data.ny.gov wujg-7c2s MTA Subway Hourly Ridership, weekdays 2024-10-07 to 2024-10-11"
+ ],
+ "stations": [
+  {
+   "id": "c471",
+   "name": "34 St-Hudson Yards",
+   "gtfs": [
+    "726"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 20767,
+   "x": 150,
+   "y": 330
+  },
+  {
+   "id": "c611",
+   "name": "Times Sq-42 St",
+   "gtfs": [
+    "725"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 145592,
+   "x": 268,
+   "y": 330
+  },
+  {
+   "id": "c609",
+   "name": "5 Av",
+   "gtfs": [
+    "724"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 41050,
+   "x": 386,
+   "y": 330
+  },
+  {
+   "id": "c610",
+   "name": "Grand Central-42 St",
+   "gtfs": [
+    "723"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 117454,
+   "x": 504,
+   "y": 330
+  },
+  {
+   "id": "c464",
+   "name": "Vernon Blvd-Jackson Av",
+   "gtfs": [
+    "721"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 13508,
+   "x": 622,
+   "y": 330
+  },
+  {
+   "id": "c463",
+   "name": "Hunters Point Av",
+   "gtfs": [
+    "720"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 3975,
+   "x": 740,
+   "y": 330
+  },
+  {
+   "id": "c606",
+   "name": "Court Sq",
+   "gtfs": [
+    "719"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 21873,
+   "x": 858,
+   "y": 330
+  },
+  {
+   "id": "c461",
+   "name": "Queensboro Plaza",
+   "gtfs": [
+    "718"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 10642,
+   "x": 976,
+   "y": 330
+  },
+  {
+   "id": "c460",
+   "name": "33 St-Rawson St",
+   "gtfs": [
+    "716"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 8009,
+   "x": 1094,
+   "y": 330
+  },
+  {
+   "id": "c459",
+   "name": "40 St-Lowery St",
+   "gtfs": [
+    "715"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 8174,
+   "x": 1212,
+   "y": 330
+  },
+  {
+   "id": "c458",
+   "name": "46 St-Bliss St",
+   "gtfs": [
+    "714"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 10245,
+   "x": 1330,
+   "y": 330
+  },
+  {
+   "id": "c457",
+   "name": "52 St",
+   "gtfs": [
+    "713"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 5523,
+   "x": 1330,
+   "y": 700
+  },
+  {
+   "id": "c456",
+   "name": "61 St-Woodside",
+   "gtfs": [
+    "712"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 13769,
+   "x": 1212,
+   "y": 700
+  },
+  {
+   "id": "c455",
+   "name": "69 St",
+   "gtfs": [
+    "711"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 4941,
+   "x": 1094,
+   "y": 700
+  },
+  {
+   "id": "c616",
+   "name": "74 St-Broadway",
+   "gtfs": [
+    "710"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 47583,
+   "x": 976,
+   "y": 700
+  },
+  {
+   "id": "c453",
+   "name": "82 St-Jackson Hts",
+   "gtfs": [
+    "709"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 8889,
+   "x": 858,
+   "y": 700
+  },
+  {
+   "id": "c452",
+   "name": "90 St-Elmhurst Av",
+   "gtfs": [
+    "708"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 16316,
+   "x": 740,
+   "y": 700
+  },
+  {
+   "id": "c451",
+   "name": "Junction Blvd",
+   "gtfs": [
+    "707"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 21265,
+   "x": 622,
+   "y": 700
+  },
+  {
+   "id": "c450",
+   "name": "103 St-Corona Plaza",
+   "gtfs": [
+    "706"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 20368,
+   "x": 504,
+   "y": 700
+  },
+  {
+   "id": "c449",
+   "name": "111 St",
+   "gtfs": [
+    "705"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 8432,
+   "x": 386,
+   "y": 700
+  },
+  {
+   "id": "c448",
+   "name": "Mets-Willets Point",
+   "gtfs": [
+    "702"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 4021,
+   "x": 268,
+   "y": 700
+  },
+  {
+   "id": "c447",
+   "name": "Flushing-Main St",
+   "gtfs": [
+    "701"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 49208,
+   "x": 150,
+   "y": 700
+  }
+ ],
+ "lines": [
+  {
+   "id": "7",
+   "route": "7",
+   "stations": [
+    "c471",
+    "c611",
+    "c609",
+    "c610",
+    "c464",
+    "c463",
+    "c606",
+    "c461",
+    "c460",
+    "c459",
+    "c458",
+    "c457",
+    "c456",
+    "c455",
+    "c616",
+    "c453",
+    "c452",
+    "c451",
+    "c450",
+    "c449",
+    "c448",
+    "c447"
+   ],
+   "expressStops": [
+    "c471",
+    "c611",
+    "c609",
+    "c610",
+    "c464",
+    "c463",
+    "c606",
+    "c461",
+    "c460",
+    "c459",
+    "c458",
+    "c456",
+    "c451",
+    "c448",
+    "c447"
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "a": "c471",
+   "b": "c611",
+   "length": 1342
+  },
+  {
+   "a": "c611",
+   "b": "c609",
+   "length": 578
+  },
+  {
+   "a": "c609",
+   "b": "c610",
+   "length": 633
+  },
+  {
+   "a": "c610",
+   "b": "c464",
+   "length": 2386
+  },
+  {
+   "a": "c464",
+   "b": "c463",
+   "length": 443
+  },
+  {
+   "a": "c463",
+   "b": "c606",
+   "length": 691
+  },
+  {
+   "a": "c606",
+   "b": "c461",
+   "length": 652
+  },
+  {
+   "a": "c461",
+   "b": "c460",
+   "length": 1145
+  },
+  {
+   "a": "c460",
+   "b": "c459",
+   "length": 666
+  },
+  {
+   "a": "c459",
+   "b": "c458",
+   "length": 533
+  },
+  {
+   "a": "c458",
+   "b": "c457",
+   "length": 570
+  },
+  {
+   "a": "c457",
+   "b": "c456",
+   "length": 921
+  },
+  {
+   "a": "c456",
+   "b": "c455",
+   "length": 627
+  },
+  {
+   "a": "c455",
+   "b": "c616",
+   "length": 477
+  },
+  {
+   "a": "c616",
+   "b": "c453",
+   "length": 733
+  },
+  {
+   "a": "c453",
+   "b": "c452",
+   "length": 675
+  },
+  {
+   "a": "c452",
+   "b": "c451",
+   "length": 675
+  },
+  {
+   "a": "c451",
+   "b": "c450",
+   "length": 650
+  },
+  {
+   "a": "c450",
+   "b": "c449",
+   "length": 733
+  },
+  {
+   "a": "c449",
+   "b": "c448",
+   "length": 984
+  },
+  {
+   "a": "c448",
+   "b": "c447",
+   "length": 1596
+  },
+  {
+   "a": "c458",
+   "b": "c456",
+   "length": 1491
+  },
+  {
+   "a": "c456",
+   "b": "c451",
+   "length": 3187
+  },
+  {
+   "a": "c451",
+   "b": "c448",
+   "length": 2356
+  }
+ ]
+}

@@ -1,0 +1,371 @@
+{
+ "generated": "scripts/build-data.ts from MTA open data. Do not edit by hand; edit scripts/level-specs.ts.",
+ "sources": [
+  "data.ny.gov 39hk-dx4f MTA Subway Stations",
+  "MTA GTFS static subway feed",
+  "data.ny.gov wujg-7c2s MTA Subway Hourly Ridership, weekdays 2024-10-07 to 2024-10-11"
+ ],
+ "stations": [
+  {
+   "id": "c614",
+   "name": "59 St-Columbus Circle",
+   "gtfs": [
+    "125",
+    "A24"
+   ],
+   "routes": [
+    "1",
+    "C"
+   ],
+   "weekdayEntries": 59437,
+   "x": 600,
+   "y": 290
+  },
+  {
+   "id": "c316",
+   "name": "50 St",
+   "gtfs": [
+    "126"
+   ],
+   "routes": [
+    "1"
+   ],
+   "weekdayEntries": 19197,
+   "x": 680,
+   "y": 410
+  },
+  {
+   "id": "c611",
+   "name": "Times Sq-42 St",
+   "gtfs": [
+    "127",
+    "R16",
+    "725",
+    "902",
+    "A27"
+   ],
+   "routes": [
+    "1",
+    "R",
+    "7",
+    "S",
+    "C"
+   ],
+   "weekdayEntries": 145592,
+   "x": 600,
+   "y": 530
+  },
+  {
+   "id": "c318",
+   "name": "34 St-Penn Station",
+   "gtfs": [
+    "128"
+   ],
+   "routes": [
+    "1"
+   ],
+   "weekdayEntries": 56177,
+   "x": 680,
+   "y": 650
+  },
+  {
+   "id": "c319",
+   "name": "28 St",
+   "gtfs": [
+    "129"
+   ],
+   "routes": [
+    "1"
+   ],
+   "weekdayEntries": 10490,
+   "x": 680,
+   "y": 780
+  },
+  {
+   "id": "c9",
+   "name": "57 St-7 Av",
+   "gtfs": [
+    "R14"
+   ],
+   "routes": [
+    "R"
+   ],
+   "weekdayEntries": 27501,
+   "x": 860,
+   "y": 290
+  },
+  {
+   "id": "c10",
+   "name": "49 St",
+   "gtfs": [
+    "R15"
+   ],
+   "routes": [
+    "R"
+   ],
+   "weekdayEntries": 20944,
+   "x": 780,
+   "y": 410
+  },
+  {
+   "id": "c607",
+   "name": "34 St-Herald Sq",
+   "gtfs": [
+    "R17"
+   ],
+   "routes": [
+    "R"
+   ],
+   "weekdayEntries": 81036,
+   "x": 840,
+   "y": 650
+  },
+  {
+   "id": "c13",
+   "name": "28 St",
+   "gtfs": [
+    "R18"
+   ],
+   "routes": [
+    "R"
+   ],
+   "weekdayEntries": 9331,
+   "x": 900,
+   "y": 780
+  },
+  {
+   "id": "c471",
+   "name": "34 St-Hudson Yards",
+   "gtfs": [
+    "726"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 20767,
+   "x": 300,
+   "y": 530
+  },
+  {
+   "id": "c609",
+   "name": "5 Av",
+   "gtfs": [
+    "724"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 41050,
+   "x": 880,
+   "y": 530
+  },
+  {
+   "id": "c610",
+   "name": "Grand Central-42 St",
+   "gtfs": [
+    "723",
+    "901"
+   ],
+   "routes": [
+    "7",
+    "S"
+   ],
+   "weekdayEntries": 117454,
+   "x": 1080,
+   "y": 530
+  },
+  {
+   "id": "c464",
+   "name": "Vernon Blvd-Jackson Av",
+   "gtfs": [
+    "721"
+   ],
+   "routes": [
+    "7"
+   ],
+   "weekdayEntries": 13508,
+   "x": 1300,
+   "y": 530
+  },
+  {
+   "id": "c162",
+   "name": "50 St",
+   "gtfs": [
+    "A25"
+   ],
+   "routes": [
+    "C"
+   ],
+   "weekdayEntries": 17831,
+   "x": 520,
+   "y": 410
+  },
+  {
+   "id": "c164",
+   "name": "34 St-Penn Station",
+   "gtfs": [
+    "A28"
+   ],
+   "routes": [
+    "C"
+   ],
+   "weekdayEntries": 60994,
+   "x": 520,
+   "y": 650
+  },
+  {
+   "id": "c165",
+   "name": "23 St",
+   "gtfs": [
+    "A30"
+   ],
+   "routes": [
+    "C"
+   ],
+   "weekdayEntries": 17563,
+   "x": 520,
+   "y": 780
+  }
+ ],
+ "lines": [
+  {
+   "id": "1",
+   "route": "1",
+   "stations": [
+    "c614",
+    "c316",
+    "c611",
+    "c318",
+    "c319"
+   ]
+  },
+  {
+   "id": "R",
+   "route": "R",
+   "stations": [
+    "c9",
+    "c10",
+    "c611",
+    "c607",
+    "c13"
+   ]
+  },
+  {
+   "id": "7",
+   "route": "7",
+   "stations": [
+    "c471",
+    "c611",
+    "c609",
+    "c610",
+    "c464"
+   ]
+  },
+  {
+   "id": "S",
+   "route": "GS",
+   "stations": [
+    "c611",
+    "c610"
+   ]
+  },
+  {
+   "id": "C",
+   "route": "C",
+   "stations": [
+    "c614",
+    "c162",
+    "c611",
+    "c164",
+    "c165"
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "a": "c614",
+   "b": "c316",
+   "length": 832
+  },
+  {
+   "a": "c316",
+   "b": "c611",
+   "length": 872
+  },
+  {
+   "a": "c611",
+   "b": "c318",
+   "length": 699
+  },
+  {
+   "a": "c318",
+   "b": "c319",
+   "length": 450
+  },
+  {
+   "a": "c9",
+   "b": "c10",
+   "length": 678
+  },
+  {
+   "a": "c10",
+   "b": "c611",
+   "length": 656
+  },
+  {
+   "a": "c611",
+   "b": "c607",
+   "length": 714
+  },
+  {
+   "a": "c607",
+   "b": "c13",
+   "length": 512
+  },
+  {
+   "a": "c471",
+   "b": "c611",
+   "length": 1362
+  },
+  {
+   "a": "c611",
+   "b": "c609",
+   "length": 553
+  },
+  {
+   "a": "c609",
+   "b": "c610",
+   "length": 633
+  },
+  {
+   "a": "c610",
+   "b": "c464",
+   "length": 2386
+  },
+  {
+   "a": "c611",
+   "b": "c610",
+   "length": 1183
+  },
+  {
+   "a": "c614",
+   "b": "c162",
+   "length": 816
+  },
+  {
+   "a": "c162",
+   "b": "c611",
+   "length": 904
+  },
+  {
+   "a": "c611",
+   "b": "c164",
+   "length": 670
+  },
+  {
+   "a": "c164",
+   "b": "c165",
+   "length": 908
+  }
+ ]
+}

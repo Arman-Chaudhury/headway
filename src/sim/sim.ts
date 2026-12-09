@@ -13,7 +13,7 @@
 import { EventHeap } from './heap';
 import { makeProfile, posAt, speedAt, type Profile } from './motion';
 import { Rng } from './rng';
-import type { Command, LineDef, PathNode, Scenario, StationDef, TimedCommand, WaveEvent } from './types';
+import type { Command, LineDef, PathNode, Scenario, StationDef, TimedCommand, WaveEvent, BusDef } from './types';
 
 // ---------- runtime types ----------
 
@@ -29,6 +29,7 @@ export enum RS {
   PSERV, // in the passage bottleneck
   WALK, // walking the passage
   BUS, // riding a shuttle bus
+  BUSQ, // waiting at a shuttle bus stop
   DONE,
   LOST,
 }
@@ -57,6 +58,7 @@ export interface Rider {
   meas: boolean; // arrived after warmup, counted in stats
   ride: number; // time boarded
   rtok: number; // renege timer token
+  bus?: number; // bus stop (bus index * 2 + direction) while in BUSQ or BUS
 }
 
 class Fifo {
@@ -330,7 +332,25 @@ enum EK {
   WAVE_EVENT,
   WARMUP_END,
   BUS_RUN,
+  BUS_DONE,
 }
+
+/** Shuttle bus link around a closure. Direction 0 runs a -> b. */
+export interface BusRT {
+  def: BusDef;
+  idx: number;
+  a: number;
+  b: number;
+  active: boolean;
+  q: [Fifo, Fifo];
+  qN: [number, number];
+  riding: number;
+  tok: number;
+  carried: number;
+}
+
+/** Service ids at or above this are bus links, not trains. */
+export const BUS_BASE = 1_000_000;
 
 interface Ev {
   t: number;
@@ -361,6 +381,7 @@ export class Sim {
   readonly segs = new Map<string, SegRT>();
   readonly berths = new Map<string, BerthRT>();
   readonly trains: Train[] = [];
+  readonly buses: BusRT[] = [];
   readonly headways = new Map<string, HeadwayRec>();
   readonly live = new Map<number, Rider>();
   readonly log: TimedCommand[] = [];
@@ -427,6 +448,12 @@ export class Sim {
       });
     });
     sc.lines.forEach((def, li) => this.buildLine(def, li));
+    (sc.buses ?? []).forEach((def, idx) => {
+      const a = this.stIndex.get(def.a);
+      const b = this.stIndex.get(def.b);
+      if (a === undefined || b === undefined) throw new Error(`bus ${def.id}: unknown station`);
+      this.buses.push({ def, idx, a, b, active: false, q: [new Fifo(), new Fifo()], qN: [0, 0], riding: 0, tok: 0, carried: 0 });
+    });
     this.profileM = sc.profile.length ? sc.profile[0].m : 1;
 
     // initial trains: split between the two terminals
@@ -670,6 +697,10 @@ export class Sim {
         this.headways.clear();
         break;
       case EK.BUS_RUN:
+        this.onBusRun(e.n!, e.tok!);
+        break;
+      case EK.BUS_DONE:
+        this.onBusDone(e.r!, e.n!);
         break;
     }
   }
@@ -728,7 +759,7 @@ export class Sim {
     if (rate > 0) this.push({ t: this.now + this.rArr.exp(rate), k: EK.ARRIVE, st, tok: st.arrTok });
     const dest = this.pickDest(st.idx);
     if (dest < 0) return;
-    const legs = this.route(st.idx, dest)!;
+    const legs = this.route(st.idx, dest) ?? [];
     const sm = this.sc.riders;
     const r: Rider = {
       id: this.nextRiderId++, o: st.idx, d: dest, t0: this.now,
@@ -745,6 +776,11 @@ export class Sim {
     }
     if (st.closed) {
       this.loseRider(r, 'closed');
+      return;
+    }
+    if (legs.length === 0) {
+      // a closure cut every way to the destination and no bus runs
+      this.loseRider(r, 'stranded');
       return;
     }
     if (st.entry) {
@@ -766,7 +802,7 @@ export class Sim {
       }
     } else {
       this.scheduleRenege(r, r.patience);
-      this.enterPlatformOrBlock(st, r, false);
+      this.placeOnPlatform(st, r, false);
     }
   }
 
@@ -774,6 +810,7 @@ export class Sim {
     for (const leg of r.legs) {
       // attribute to the first serving line's local path
       const svcId = leg.ok.values().next().value as number;
+      if (svcId >= BUS_BASE) continue;
       const svc = this.services[svcId];
       const local = svc.line.services[svc.dir][0];
       const i = local.order.get(leg.from);
@@ -842,7 +879,9 @@ export class Sim {
       return;
     }
     r.tStage = this.now;
-    if (st.platN < st.K) {
+    if (this.divert(st, r)) {
+      this.pullStairs(st);
+    } else if (st.platN < st.K) {
       this.enterPlatform(st, r);
       this.pullStairs(st);
     } else {
@@ -864,6 +903,139 @@ export class Sim {
       st.sqN--;
       this.startStairs(st, next);
     }
+  }
+
+  /** Platform entry that first checks the rider's leg still runs (closures, buses). */
+  private placeOnPlatform(st: StationRT, r: Rider, holdsStair: boolean): void {
+    r.tStage = this.now;
+    if (this.divert(st, r)) return;
+    this.enterPlatformOrBlock(st, r, holdsStair);
+  }
+
+  /**
+   * Handles a rider about to reach the platform whose current leg is a bus or no
+   * longer runs. Returns true if the rider went somewhere other than the platform.
+   */
+  private divert(st: StationRT, r: Rider): boolean {
+    if (r.leg >= r.legs.length) return false;
+    let leg = r.legs[r.leg];
+    if (!this.legViable(leg)) {
+      const nl = this.route(st.idx, r.d);
+      r.where = st.idx;
+      if (!nl || nl.length === 0) {
+        this.loseRider(r, 'stranded');
+        return true;
+      }
+      r.legs = nl;
+      r.leg = 0;
+      leg = nl[0];
+    }
+    const bid = this.busLeg(leg);
+    if (bid < 0) return false;
+    this.joinBus(st, r, bid);
+    return true;
+  }
+
+  private busLeg(leg: Leg): number {
+    for (const id of leg.ok) if (id >= BUS_BASE) return id - BUS_BASE;
+    return -1;
+  }
+
+  /** True if some service in the leg can still carry a rider from leg.from to leg.to. */
+  private legViable(leg: Leg): boolean {
+    for (const id of leg.ok) {
+      if (id >= BUS_BASE) {
+        if (this.buses[(id - BUS_BASE) >> 1]?.active) return true;
+        continue;
+      }
+      if (this.pathClear(this.services[id], leg.from, leg.to)) return true;
+    }
+    return false;
+  }
+
+  private pathClear(svc: Service, from: number, to: number): boolean {
+    const i = svc.order.get(from);
+    const j = svc.order.get(to);
+    if (i === undefined || j === undefined || j <= i) return false;
+    for (let k = i + 1; k <= j; k++) if (svc.path[k].seg?.closed) return false;
+    return true;
+  }
+
+  // ---------- shuttle buses ----------
+
+  private joinBus(st: StationRT, r: Rider, bid: number): void {
+    const bus = this.buses[bid >> 1];
+    const dir = bid & 1;
+    r.state = RS.BUSQ;
+    r.where = st.idx;
+    r.bus = bid;
+    r.tStage = this.now;
+    r.tok = this.nextTok++;
+    bus.q[dir].push(r, r.tok);
+    bus.qN[dir]++;
+  }
+
+  private setBusActive(bus: BusRT, on: boolean): void {
+    if (bus.active === on) return;
+    bus.active = on;
+    bus.tok++;
+    if (on) {
+      // first buses leave after a short muster, then every headway
+      for (const dir of [0, 1]) this.push({ t: this.now + 120 + dir * bus.def.headway * 0.5, k: EK.BUS_RUN, n: bus.idx * 2 + dir, tok: bus.tok });
+      return;
+    }
+    // service over: everyone still at the curb goes back to the trains
+    for (const dir of [0, 1] as const) {
+      const waiting: Rider[] = [];
+      for (;;) {
+        const r = bus.q[dir].pop((x, k) => x.state === RS.BUSQ && x.tok === k);
+        if (!r) break;
+        waiting.push(r);
+      }
+      bus.qN[dir] = 0;
+      for (const r of waiting) {
+        r.bus = undefined;
+        this.placeOnPlatform(this.stations[r.where], r, false);
+      }
+    }
+  }
+
+  private onBusRun(n: number, tok: number): void {
+    const bus = this.buses[n >> 1];
+    if (!bus.active || tok !== bus.tok) return;
+    const dir = n & 1;
+    let room = bus.def.capacity;
+    while (room > 0) {
+      const r = bus.q[dir].pop((x, k) => x.state === RS.BUSQ && x.tok === k);
+      if (!r) break;
+      bus.qN[dir]--;
+      room--;
+      r.waited += this.now - r.tStage;
+      r.state = RS.BUS;
+      bus.riding++;
+      this.push({ t: this.now + bus.def.travel, k: EK.BUS_DONE, r, n });
+    }
+    this.push({ t: this.now + bus.def.headway, k: EK.BUS_RUN, n, tok });
+  }
+
+  private onBusDone(r: Rider, n: number): void {
+    const bus = this.buses[n >> 1];
+    bus.riding--;
+    bus.carried++;
+    const st = this.stations[(n & 1) === 0 ? bus.b : bus.a];
+    r.bus = undefined;
+    r.leg++;
+    r.where = st.idx;
+    if (r.leg >= r.legs.length) {
+      this.finishRider(r, st);
+      return;
+    }
+    const left = Math.max(r.patience - r.waited, r.patience * 0.25);
+    this.scheduleRenege(r, left);
+    // staff walk bus riders straight down to the platform: they never queue at the
+    // street entrance, so they cannot push the station into a closure
+    r.tStage = this.now;
+    if (!this.divert(st, r)) this.enterPlatform(st, r);
   }
 
   private enterPlatformOrBlock(st: StationRT, r: Rider, holdsStair: boolean): void {
@@ -942,6 +1114,10 @@ export class Sim {
         break;
       case RS.PQ:
         st.pqN--;
+        break;
+      case RS.BUSQ:
+        this.buses[r.bus! >> 1].qN[r.bus! & 1]--;
+        r.bus = undefined;
         break;
       case RS.TSERV:
       case RS.SSERV:
@@ -1051,7 +1227,7 @@ export class Sim {
     // fresh patience clock with what is left of the budget, at least a quarter
     const left = Math.max(r.patience - r.waited, r.patience * 0.25);
     this.scheduleRenege(r, left);
-    this.enterPlatformOrBlock(st, r, false);
+    this.placeOnPlatform(st, r, false);
   }
 
   // ---------- routing ----------
@@ -1071,11 +1247,24 @@ export class Sim {
     while (frontier.length && dist[d] < 0) {
       const next: number[] = [];
       for (const u of frontier) {
+        for (const bus of this.buses) {
+          if (!bus.active || (u !== bus.a && u !== bus.b)) continue;
+          const v = u === bus.a ? bus.b : bus.a;
+          const h = hops[u] + 1;
+          if (dist[v] < 0) {
+            dist[v] = layer + 1;
+            hops[v] = h;
+            par[v] = u;
+            parSvc[v] = BUS_BASE;
+            next.push(v);
+          }
+        }
         for (const svc of this.services) {
           const i = svc.stops.indexOf(u);
           if (i < 0) continue;
           for (let j = i + 1; j < svc.stops.length; j++) {
             const v = svc.stops[j];
+            if (!this.pathClear(svc, svc.stops[j - 1], v)) break;
             const h = hops[u] + (j - i);
             if (dist[v] < 0) {
               dist[v] = layer + 1;
@@ -1104,7 +1293,12 @@ export class Sim {
         for (const svc of this.services) {
           const i = svc.stops.indexOf(u);
           const j = svc.stops.indexOf(v);
-          if (i >= 0 && j > i) ok.add(svc.id);
+          if (i >= 0 && j > i && this.pathClear(svc, u, v)) ok.add(svc.id);
+        }
+        for (const bus of this.buses) {
+          if (!bus.active) continue;
+          if (u === bus.a && v === bus.b) ok.add(BUS_BASE + bus.idx * 2);
+          if (u === bus.b && v === bus.a) ok.add(BUS_BASE + bus.idx * 2 + 1);
         }
         legs.unshift({ from: u, to: v, ok });
         v = u;
@@ -1151,6 +1345,13 @@ export class Sim {
   private arriveAtNode(tr: Train): void {
     const node = tr.svc.path[tr.pi];
     const last = tr.pi === tr.svc.path.length - 1;
+    if (!last && tr.svc.path[tr.pi + 1].seg?.closed && tr.pi > 0) {
+      // the track ahead is closed: stop here, put everyone off and turn back
+      tr.shortTurn = true;
+      tr.skipNext = false;
+      this.doStop(tr);
+      return;
+    }
     const stop = node.stop && (!tr.skipNext || last || tr.pi === 0);
     if (node.stop && tr.skipNext && !last && tr.pi !== 0) tr.skipNext = false;
     if (stop) this.doStop(tr);
@@ -1204,7 +1405,7 @@ export class Sim {
             r.leg = 0;
             r.where = st.idx;
             r.tStage = this.now;
-            this.enterPlatform(st, r);
+            if (!this.divert(st, r)) this.enterPlatform(st, r);
           }
         }
       } else stay.push(r);
@@ -1501,9 +1702,49 @@ export class Sim {
         for (const st of this.stations) this.reschedArrival(st);
         break;
       case 'closure':
-        for (const [a, b] of ev.segs) for (const s of this.segsBetween(a, b)) s.closed = on;
-        if (!on) for (const [a, b] of ev.segs) for (const s of this.segsBetween(a, b)) if (s.waiting.length) this.tryDepart(s.waiting[0]);
+        this.onClosure(ev, on);
         break;
+    }
+  }
+
+  private onClosure(ev: Extract<WaveEvent, { type: 'closure' }>, on: boolean): void {
+    const segs: SegRT[] = [];
+    for (const [a, b] of ev.segs) segs.push(...this.segsBetween(a, b));
+    for (const s of segs) s.closed = on;
+    this.routeCache.clear();
+    const ids = new Set(ev.segs.flat());
+    for (const bus of this.buses) if (ids.has(bus.def.a) && ids.has(bus.def.b)) this.setBusActive(bus, on);
+    this.routeCache.clear();
+    if (on) {
+      // trains already waiting to enter the closed track turn back where they are
+      for (const s of segs) {
+        const waiting = s.waiting.splice(0);
+        for (const tr of waiting) {
+          if (tr.state !== TS.WAIT_DEPART) continue;
+          this.doShortTurn(tr);
+        }
+      }
+      // riders on platforms whose train no longer comes: reroute, take the bus, or give up
+      for (const st of this.stations) {
+        const moved: Rider[] = [];
+        st.plat.filter((r, k) => {
+          if (r.state !== RS.PLAT || r.tok !== k || r.where !== st.idx) return false;
+          if (this.legViable(r.legs[r.leg])) return true;
+          moved.push(r);
+          return false;
+        });
+        if (moved.length) {
+          this.integrateSt(st);
+          st.platN -= moved.length;
+          for (const r of moved) {
+            r.state = RS.DONE; // placeholder until divert assigns the next state
+            if (!this.divert(st, r)) this.enterPlatform(st, r);
+          }
+          this.admitBlocked(st);
+        }
+      }
+    } else {
+      for (const s of segs) if (s.waiting.length) this.tryDepart(s.waiting[0]);
     }
   }
 
@@ -1537,6 +1778,10 @@ export class Sim {
       n += st.tBusy + st.sServing + st.pBusy + st.walking;
     }
     for (const tr of this.trains) n += tr.riders.length;
+    for (const bus of this.buses) {
+      for (const q of bus.q) q.forEachValid((r, k) => r.state === RS.BUSQ && r.tok === k, () => n++);
+      n += bus.riding;
+    }
     return n;
   }
 }

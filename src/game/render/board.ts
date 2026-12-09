@@ -14,6 +14,8 @@ export interface BoardOpts {
   labels?: boolean;
   trays?: boolean;
   detail?: boolean;
+  /** Many stations: small lamps, a mini gauge, angled name labels, no rider trays. */
+  compact?: boolean;
   quiet?: boolean;
   palette?: { warn: number; ok: number };
   onFeed?: (e: FeedEvent) => void;
@@ -33,6 +35,7 @@ export interface StationView {
   gauge: Phaser.GameObjects.Graphics;
   entry?: Phaser.GameObjects.Graphics;
   plate?: Phaser.GameObjects.Container;
+  label?: Phaser.GameObjects.Text;
   qText?: Phaser.GameObjects.Text;
   plat: Pool;
   tq: Pool;
@@ -88,6 +91,8 @@ export class BoardView {
   warn: number;
   ok: number;
   private lineGeom: { line: LineRT; pts: { x: number; y: number }[] }[] = [];
+  /** Per line: drawn (offset) polyline through its local stops, with cumulative lengths. */
+  private geo = new Map<number, { index: Map<number, number>; pts: { x: number; y: number }[]; cum: number[] }>();
 
   constructor(scene: Phaser.Scene, sim: Sim, opts: BoardOpts) {
     this.scene = scene;
@@ -123,6 +128,31 @@ export class BoardView {
     return 7 * this.s;
   }
 
+  /**
+   * Screen position for a train of `lineIdx` running from station a toward station b
+   * (not necessarily adjacent: express runs follow the drawn local route). `along` moves
+   * it further in the travel direction; `lane` 1 is the right-hand track, 0 the centre.
+   */
+  private pathPoint(lineIdx: number, a: number, b: number, f: number, along: number, lane: number): { x: number; y: number; ang: number } {
+    const G = this.geo.get(lineIdx);
+    const ia = G?.index.get(a);
+    const ib = G?.index.get(b);
+    if (!G || ia === undefined || ib === undefined || ia === ib) return this.trackPoint(a, b, f, along);
+    const dirn = ib > ia ? 1 : -1;
+    const d = G.cum[ia] + (G.cum[ib] - G.cum[ia]) * f + dirn * along;
+    const P = G.pts;
+    let k = 0;
+    while (k < P.length - 2 && G.cum[k + 1] < d) k++;
+    const L = G.cum[k + 1] - G.cum[k] || 1;
+    const u = (d - G.cum[k]) / L;
+    const x = P[k].x + (P[k + 1].x - P[k].x) * u;
+    const y = P[k].y + (P[k + 1].y - P[k].y) * u;
+    const ux = (dirn * (P[k + 1].x - P[k].x)) / L;
+    const uy = (dirn * (P[k + 1].y - P[k].y)) / L;
+    const off = this.trackOff * lane;
+    return { x: x - uy * off, y: y + ux * off, ang: Math.atan2(uy, ux) };
+  }
+
   /** Screen position on the track from station a toward b at fraction f, right-hand running. */
   private trackPoint(a: number, b: number, f: number, along = 0): { x: number; y: number; ang: number } {
     const A = this.sim.stations[a];
@@ -140,10 +170,14 @@ export class BoardView {
 
   private drawLines(): void {
     const s = this.s;
-    const w = 15 * s;
+    const w = (this.opts.compact ? 11 : 15) * s;
     for (const line of this.sim.lines) {
-      const pts = line.services[0][0].path.map((p) => ({ x: this.sim.stations[p.st].x, y: this.sim.stations[p.st].y }));
+      const raw = line.services[0][0].path.map((p) => ({ x: this.sim.stations[p.st].x, y: this.sim.stations[p.st].y }));
+      const pts = offsetPolyline(raw, (line.def.drawOffset ?? 0) * s);
       this.lineGeom.push({ line, pts });
+      const cum = [0];
+      for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+      this.geo.set(line.idx, { index: new Map(line.services[0][0].path.map((p, i) => [p.st, i])), pts, cum });
       // tail tracks past each terminal so a stopped train's overhang sits on rails
       const tail = (end: { x: number; y: number }, nb: { x: number; y: number }, d: number) => {
         const L = Math.hypot(end.x - nb.x, end.y - nb.y) || 1;
@@ -191,8 +225,36 @@ export class BoardView {
       }
       this.lineLayer.add(g);
       if (this.opts.labels !== false) {
-        for (const [end, nb] of [[drawPts[0], drawPts[1]], [drawPts[drawPts.length - 1], drawPts[drawPts.length - 2]]] as const) {
-          const m = tail(end, nb, 44 * s);
+        const path = line.services[0][0].path;
+        const ends = [path[0].st, path[path.length - 1].st];
+        const shared = (st: number) => this.sim.lines.filter((l) => l.services[0][0].order.has(st));
+        // a short line between two hubs (the 42 St Shuttle) gets one marker beside its middle
+        if (path.length === 2 && shared(ends[0]).length > 1 && shared(ends[1]).length > 1) {
+          const a = drawPts[1];
+          const b = drawPts[2];
+          const L = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+          const off = (line.def.drawOffset ?? 0) >= 0 ? 1 : -1;
+          const mx = (a.x + b.x) / 2 - ((b.y - a.y) / L) * 30 * s * off;
+          const my = (a.y + b.y) / 2 + ((b.x - a.x) / L) * 30 * s * off;
+          const mg = this.scene.add.graphics();
+          drawLineMarker(mg, line.def.shape, mx, my, 16 * s, color);
+          const t = this.scene.add.text(mx, my + 1, line.def.label, signStyle(Math.round(20 * s), 0x05070a, 800)).setOrigin(0.5);
+          this.lineLayer.add([mg, t]);
+          continue;
+        }
+        const pairs = [[drawPts[0], drawPts[1]], [drawPts[drawPts.length - 1], drawPts[drawPts.length - 2]]] as const;
+        for (let e = 0; e < 2; e++) {
+          const [end, nb] = pairs[e];
+          // lines ending at the same station fan their markers out sideways
+          const group = this.sim.lines.filter((l) => {
+            const pp = l.services[0][0].path;
+            return pp[0].st === ends[e] || pp[pp.length - 1].st === ends[e];
+          });
+          const k = group.indexOf(line);
+          const spread = (k - (group.length - 1) / 2) * 42 * s;
+          const m0 = tail(end, nb, 44 * s);
+          const L = Math.hypot(end.x - nb.x, end.y - nb.y) || 1;
+          const m = { x: m0.x - ((end.y - nb.y) / L) * spread, y: m0.y + ((end.x - nb.x) / L) * spread };
           const mg = this.scene.add.graphics();
           drawLineMarker(mg, line.def.shape, m.x, m.y, 18 * s, color);
           const t = this.scene.add.text(m.x, m.y + 1, line.def.label, signStyle(Math.round(22 * s), 0x05070a, 800)).setOrigin(0.5);
@@ -237,10 +299,11 @@ export class BoardView {
     const gauge = this.scene.add.graphics();
     this.stationLayer.add([glow, gauge, lamp]);
     const detail = !!this.opts.detail;
-    const trayW = detail ? 300 * s : Math.min(200, 100 + st.K * 0.1) * s;
-    const trayH = detail ? 46 * s : 30 * s;
+    const compact = !!this.opts.compact;
+    const trayW = detail ? 300 * s : compact ? 34 * s : Math.min(200, 100 + st.K * 0.1) * s;
+    const trayH = detail ? 46 * s : compact ? 7 * s : 30 * s;
     const ext = (Math.abs(ox) * trayW) / 2 + (Math.abs(oy) * trayH) / 2;
-    const d = 30 * s + ext;
+    const d = (compact ? 24 : 30) * s + ext;
     const cx = st.x + ox * d;
     const cy = st.y + oy * d;
     const v: StationView = {
@@ -263,7 +326,30 @@ export class BoardView {
       lab(sy0 + 110 * s, 'GATES');
       lab(sy0 + 150 * s, 'STREET');
     }
-    if (this.opts.labels !== false) {
+    if (this.opts.labels !== false && compact) {
+      // angled name on the far side from the gauge, like a strip map
+      const side = -1;
+      const ax = st.x + side * ox * 22 * s;
+      const ay = st.y + side * oy * 22 * s;
+      const up = side * oy < 0 || (Math.abs(oy) < 0.5 && st.def.label !== 's');
+      const t = this.scene.add
+        .text(ax, ay, st.name.toUpperCase(), signStyle(16, C.ink, 700))
+        .setLetterSpacing(1)
+        .setOrigin(0, 0.5)
+        .setRotation(up ? -0.6 : 0.6);
+      if (Math.abs(oy) < 0.5) t.setRotation(0).setOrigin(side * ox > 0 ? 0 : 1, 0.5);
+      const lc = this.sim.lines.find((l) => l.services[0][0].order.has(st.idx))?.def.color ?? C.dim;
+      const tick = this.scene.add.graphics();
+      tick.fillStyle(lc, 1);
+      const tw = 3;
+      if (Math.abs(oy) >= 0.5) {
+        const r = t.rotation;
+        tick.fillRect(-tw - 3, -8, tw, 16);
+        tick.setPosition(ax, ay).setRotation(r);
+      }
+      this.stationLayer.add([tick, t]);
+      v.label = t;
+    } else if (this.opts.labels !== false) {
       const t = this.scene.add.text(0, 0, st.name.toUpperCase(), signStyle(Math.round(22 * s), C.ink, 700)).setOrigin(0.5).setLetterSpacing(1.5);
       const pw = t.width + 28 * s;
       const ph = 34 * s;
@@ -317,7 +403,7 @@ export class BoardView {
     v.glow.setAlpha((0.28 + 0.35 * v.stress + 0.25 * pulse) * lampA);
     v.glow.setScale((1.0 + 0.5 * v.stress + 0.25 * pulse) * s);
 
-    const r = 13 * s;
+    const r = (this.opts.compact ? 10 : 13) * s;
     const g = v.lamp;
     g.clear();
     g.fillStyle(0x000000, 1);
@@ -347,6 +433,10 @@ export class BoardView {
       g.lineBetween(v.x + r * 0.55, v.y - r * 0.55, v.x - r * 0.55, v.y + r * 0.55);
     }
     if (this.opts.trays === false) return;
+    if (this.opts.compact) {
+      this.drawMiniGauge(v, fill, lvl, pulse);
+      return;
+    }
 
     const gg = v.gauge;
     gg.clear();
@@ -388,6 +478,45 @@ export class BoardView {
     }
     this.layoutGrid(v.plat, st.platN, v.trayX + 4, v.trayY + 4 * s, v.trayW - 8, v.trayH - 8 * s, 7 * s, dt, v.trayX + v.trayW / 2, v.trayY + v.trayH + 40 * s);
     if (this.opts.detail && v.entry) this.drawEntry(v, dt);
+  }
+
+  /** Compact boards: one bar per station, platform fill in segments plus an entry-backlog notch. */
+  private drawMiniGauge(v: StationView, fill: number, lvl: number, pulse: number): void {
+    const s = this.s;
+    const st = v.st;
+    const gg = v.gauge;
+    gg.clear();
+    const segs = 6;
+    const horiz = Math.abs(v.oy) >= 0.5;
+    const W = horiz ? v.trayW : v.trayH;
+    const H = horiz ? v.trayH : v.trayW;
+    const x0 = horiz ? v.trayX : v.x + v.ox * 24 * s - W / 2;
+    const y0 = horiz ? v.trayY : v.y - H / 2;
+    gg.fillStyle(0x000000, 1);
+    gg.fillRect(x0 - 2, y0 - 2, (horiz ? W : W) + 4, (horiz ? H : H) + 4);
+    const back = Math.min(1, this.sim.stress(st));
+    for (let i = 0; i < segs; i++) {
+      const on = fill * segs > i + 0.15;
+      const c = i >= segs - 1 ? this.warn : i >= segs / 2 ? mix(this.ok, this.warn, 0.7) : this.ok;
+      gg.fillStyle(on ? c : 0x161b21, on ? (lvl === 2 ? 0.6 + 0.4 * pulse : 0.95) : 1);
+      if (horiz) {
+        const sw = (W - (segs - 1) * 1.5) / segs;
+        gg.fillRect(x0 + i * (sw + 1.5), y0, sw, H);
+      } else {
+        const sh = (H - (segs - 1) * 1.5) / segs;
+        gg.fillRect(x0, y0 + H - (i + 1) * sh - i * 1.5, W, sh);
+      }
+    }
+    // entry backlog: a thin bar under the gauge that turns warning as the station nears closing
+    if (back > 0.05) {
+      gg.fillStyle(back > 0.6 ? this.warn : C.dim, back > 0.6 ? 0.6 + 0.4 * pulse : 0.8);
+      if (horiz) gg.fillRect(x0, y0 + H + 3 * s, W * back, 2.5 * s);
+      else gg.fillRect(x0 + W + 3 * s, y0 + H * (1 - back), 2.5 * s, H * back);
+    }
+    if (st.closed) {
+      gg.lineStyle(2 * s, this.warn, 1);
+      gg.strokeRect(x0 - 3, y0 - 3, W + 6, H + 6);
+    }
   }
 
   /** The tandem queue below the platform: stair lanes, turnstile gates, street line. */
@@ -514,7 +643,7 @@ export class BoardView {
   // ---------- trains ----------
 
   private carLen(): number {
-    return 17 * this.s;
+    return (this.opts.compact ? 8 : 17) * this.s;
   }
 
   private makeTrain(tr: Train): TrainView {
@@ -534,7 +663,7 @@ export class BoardView {
     const cars = v.tr.line.cars;
     v.cars = cars;
     const cl = this.carLen();
-    const h = 12 * s;
+    const h = (this.opts.compact ? 9 : 12) * s;
     v.len = cars * cl;
     const g = v.body;
     g.clear();
@@ -564,7 +693,7 @@ export class BoardView {
   private drawDoors(v: TrainView): void {
     const s = this.s;
     const cl = this.carLen();
-    const h = 12 * s;
+    const h = (this.opts.compact ? 9 : 12) * s;
     const g = v.doors;
     g.clear();
     if (v.door < 0.02) return;
@@ -590,17 +719,20 @@ export class BoardView {
     if (v.cars !== tr.line.cars) this.drawTrainBody(v);
     const half = v.len / 2;
     let p: { x: number; y: number; ang: number };
+    const li = tr.line.idx;
+    // express trains on their own track run down the middle
+    const lane = tr.svc.express && tr.line.def.expressPaths && tr.svc.path[0].track !== tr.line.services[tr.dir][0].path[0].track ? 0 : 1;
     if (pos.a === pos.b) {
       const svc = tr.svc;
-      if (tr.pi > 0) p = this.trackPoint(svc.path[tr.pi - 1].st, pos.a, 1, half);
-      else p = this.trackPoint(pos.a, svc.path[1].st, 0, half);
+      if (tr.pi > 0) p = this.pathPoint(li, svc.path[tr.pi - 1].st, pos.a, 1, half, lane);
+      else p = this.pathPoint(li, pos.a, svc.path[1].st, 0, half, lane);
     } else {
       const A = this.sim.stations[pos.a];
       const B = this.sim.stations[pos.b];
       const L = Math.hypot(B.x - A.x, B.y - A.y);
       let f = pos.f;
       if (tr.state === TS.WAIT_BERTH) f = Math.min(f, 1 - (half * 2 + 10) / L);
-      p = this.trackPoint(pos.a, pos.b, f, half);
+      p = this.pathPoint(li, pos.a, pos.b, f, half, lane);
     }
     if (v.c.alpha < 0.05 || Math.hypot(p.x - v.x, p.y - v.y) > 300) {
       v.x = p.x;
@@ -634,7 +766,7 @@ export class BoardView {
     if (e.k === 'board' || e.k === 'alight') {
       const sv = this.stations[e.st];
       const tr = this.sim.trains.find((t) => t.id === e.train);
-      if (!sv || !tr || this.flyers.length > MAX_FLYERS || this.opts.trays === false) return;
+      if (!sv || !tr || this.flyers.length > MAX_FLYERS || this.opts.trays === false || this.opts.compact) return;
       const n = Math.min(10, Math.ceil(e.n / 6));
       const len = tr.line.cars * this.carLen();
       // along the line direction at this station: perpendicular to the cluster offset
@@ -764,9 +896,13 @@ export class BoardView {
     }
     if (best) return best;
     for (const v of this.stations) {
-      const extra = this.opts.detail ? 260 * s : 30 * s;
+      const extra = this.opts.detail ? 260 * s : this.opts.compact ? 10 * s : 30 * s;
       const inCluster = x > v.trayX - 20 && x < v.trayX + v.trayW + 20 && y > v.trayY - 10 && y < v.trayY + v.trayH + extra;
-      if (Math.hypot(v.x - x, v.y - y) < 28 * s || inCluster) return { kind: 'station', idx: v.st.idx };
+      if (Math.hypot(v.x - x, v.y - y) < (this.opts.compact ? 20 : 28) * s || inCluster) return { kind: 'station', idx: v.st.idx };
+      if (v.label) {
+        const b = v.label.getBounds();
+        if (b.contains(x, y)) return { kind: 'station', idx: v.st.idx };
+      }
       if (v.plate && Math.abs(v.plate.x - x) < 120 * s && Math.abs(v.plate.y - y) < 22 * s) return { kind: 'station', idx: v.st.idx };
     }
     for (const { line, pts } of this.lineGeom) {
@@ -800,6 +936,26 @@ export class BoardView {
   destroy(): void {
     this.root.destroy();
   }
+}
+
+/** Shift a polyline sideways by d (positive = right of the direction of travel), mitred. */
+function offsetPolyline(pts: { x: number; y: number }[], d: number): { x: number; y: number }[] {
+  if (!d || pts.length < 2) return pts.map((p) => ({ ...p }));
+  const n = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+    const L = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    return { x: -(b.y - a.y) / L, y: (b.x - a.x) / L };
+  };
+  return pts.map((p, i) => {
+    const n0 = i > 0 ? n(pts[i - 1], p) : n(p, pts[i + 1]);
+    const n1 = i < pts.length - 1 ? n(p, pts[i + 1]) : n0;
+    let mx = n0.x + n1.x;
+    let my = n0.y + n1.y;
+    const ml = Math.hypot(mx, my) || 1;
+    mx /= ml;
+    my /= ml;
+    const k = d / Math.max(0.5, mx * n0.x + my * n0.y);
+    return { x: p.x + mx * k, y: p.y + my * k };
+  });
 }
 
 function distToSeg(px: number, py: number, a: { x: number; y: number }, b: { x: number; y: number }): number {

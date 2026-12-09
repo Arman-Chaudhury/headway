@@ -27,6 +27,7 @@ export interface SimpleLineOpts {
   dispatch?: 'even' | 'exp';
   /** Track names for direction 0 and 1 (defaults to `${id}-0`, `${id}-1`). */
   tracks?: [string, string];
+  drawOffset?: number;
 }
 
 export function simpleLine(o: SimpleLineOpts): LineDef {
@@ -66,5 +67,6 @@ export function simpleLine(o: SimpleLineOpts): LineDef {
     vmax: o.vmax ?? 18,
     headway: o.headway,
     dispatch: o.dispatch,
+    drawOffset: o.drawOffset,
   };
 }

@@ -1,0 +1,444 @@
+{
+ "generated": "scripts/build-data.ts from MTA open data. Do not edit by hand; edit scripts/level-specs.ts.",
+ "sources": [
+  "data.ny.gov 39hk-dx4f MTA Subway Stations",
+  "MTA GTFS static subway feed",
+  "data.ny.gov wujg-7c2s MTA Subway Hourly Ridership, weekdays 2024-10-07 to 2024-10-11"
+ ],
+ "stations": [
+  {
+   "id": "c261",
+   "name": "Forest Hills-71 Av",
+   "gtfs": [
+    "G08"
+   ],
+   "routes": [
+    "E",
+    "F",
+    "M",
+    "R"
+   ],
+   "weekdayEntries": 20332,
+   "x": 1330,
+   "y": 640
+  },
+  {
+   "id": "c616",
+   "name": "Jackson Hts-Roosevelt Av",
+   "gtfs": [
+    "G14"
+   ],
+   "routes": [
+    "E",
+    "F",
+    "M",
+    "R"
+   ],
+   "weekdayEntries": 47583,
+   "x": 790,
+   "y": 640
+  },
+  {
+   "id": "c273",
+   "name": "Queens Plaza",
+   "gtfs": [
+    "G21"
+   ],
+   "routes": [
+    "E",
+    "F",
+    "R"
+   ],
+   "weekdayEntries": 15119,
+   "x": 300,
+   "y": 450
+  },
+  {
+   "id": "c606",
+   "name": "Court Sq-23 St",
+   "gtfs": [
+    "F09"
+   ],
+   "routes": [
+    "E",
+    "F"
+   ],
+   "weekdayEntries": 21873,
+   "x": 300,
+   "y": 300
+  },
+  {
+   "id": "c612",
+   "name": "Lexington Av/53 St",
+   "gtfs": [
+    "F11"
+   ],
+   "routes": [
+    "E",
+    "F"
+   ],
+   "weekdayEntries": 45336,
+   "x": 150,
+   "y": 300
+  },
+  {
+   "id": "c262",
+   "name": "67 Av",
+   "gtfs": [
+    "G09"
+   ],
+   "routes": [
+    "M",
+    "R"
+   ],
+   "weekdayEntries": 6439,
+   "x": 1240,
+   "y": 640
+  },
+  {
+   "id": "c263",
+   "name": "63 Dr-Rego Park",
+   "gtfs": [
+    "G10"
+   ],
+   "routes": [
+    "M",
+    "R"
+   ],
+   "weekdayEntries": 10865,
+   "x": 1150,
+   "y": 640
+  },
+  {
+   "id": "c264",
+   "name": "Woodhaven Blvd",
+   "gtfs": [
+    "G11"
+   ],
+   "routes": [
+    "M",
+    "R"
+   ],
+   "weekdayEntries": 14621,
+   "x": 1060,
+   "y": 640
+  },
+  {
+   "id": "c265",
+   "name": "Grand Av-Newtown",
+   "gtfs": [
+    "G12"
+   ],
+   "routes": [
+    "M",
+    "R"
+   ],
+   "weekdayEntries": 15177,
+   "x": 970,
+   "y": 640
+  },
+  {
+   "id": "c266",
+   "name": "Elmhurst Av",
+   "gtfs": [
+    "G13"
+   ],
+   "routes": [
+    "M",
+    "R"
+   ],
+   "weekdayEntries": 10093,
+   "x": 880,
+   "y": 640
+  },
+  {
+   "id": "c268",
+   "name": "65 St",
+   "gtfs": [
+    "G15"
+   ],
+   "routes": [
+    "M",
+    "R"
+   ],
+   "weekdayEntries": 2646,
+   "x": 700,
+   "y": 640
+  },
+  {
+   "id": "c269",
+   "name": "Northern Blvd",
+   "gtfs": [
+    "G16"
+   ],
+   "routes": [
+    "M",
+    "R"
+   ],
+   "weekdayEntries": 5068,
+   "x": 610,
+   "y": 640
+  },
+  {
+   "id": "c270",
+   "name": "46 St",
+   "gtfs": [
+    "G18"
+   ],
+   "routes": [
+    "M",
+    "R"
+   ],
+   "weekdayEntries": 5700,
+   "x": 520,
+   "y": 640
+  },
+  {
+   "id": "c271",
+   "name": "Steinway St",
+   "gtfs": [
+    "G19"
+   ],
+   "routes": [
+    "M",
+    "R"
+   ],
+   "weekdayEntries": 9733,
+   "x": 430,
+   "y": 640
+  },
+  {
+   "id": "c272",
+   "name": "36 St",
+   "gtfs": [
+    "G20"
+   ],
+   "routes": [
+    "M",
+    "R"
+   ],
+   "weekdayEntries": 2798,
+   "x": 340,
+   "y": 640
+  },
+  {
+   "id": "c221",
+   "name": "21 St-Queensbridge",
+   "gtfs": [
+    "B04"
+   ],
+   "routes": [
+    "M"
+   ],
+   "weekdayEntries": 8451,
+   "x": 280,
+   "y": 780
+  },
+  {
+   "id": "c222",
+   "name": "Roosevelt Island",
+   "gtfs": [
+    "B06"
+   ],
+   "routes": [
+    "M"
+   ],
+   "weekdayEntries": 7125,
+   "x": 215,
+   "y": 780
+  },
+  {
+   "id": "c223",
+   "name": "Lexington Av/63 St",
+   "gtfs": [
+    "B08"
+   ],
+   "routes": [
+    "M"
+   ],
+   "weekdayEntries": 15568,
+   "x": 150,
+   "y": 780
+  },
+  {
+   "id": "c613",
+   "name": "Lexington Av/59 St",
+   "gtfs": [
+    "R11"
+   ],
+   "routes": [
+    "R"
+   ],
+   "weekdayEntries": 40104,
+   "x": 150,
+   "y": 450
+  }
+ ],
+ "lines": [
+  {
+   "id": "E",
+   "route": "E",
+   "stations": [
+    "c261",
+    "c616",
+    "c273",
+    "c606",
+    "c612"
+   ]
+  },
+  {
+   "id": "F",
+   "route": "F",
+   "stations": [
+    "c261",
+    "c616",
+    "c273",
+    "c606",
+    "c612"
+   ]
+  },
+  {
+   "id": "M",
+   "route": "M",
+   "stations": [
+    "c261",
+    "c262",
+    "c263",
+    "c264",
+    "c265",
+    "c266",
+    "c616",
+    "c268",
+    "c269",
+    "c270",
+    "c271",
+    "c272",
+    "c221",
+    "c222",
+    "c223"
+   ]
+  },
+  {
+   "id": "R",
+   "route": "R",
+   "stations": [
+    "c261",
+    "c262",
+    "c263",
+    "c264",
+    "c265",
+    "c266",
+    "c616",
+    "c268",
+    "c269",
+    "c270",
+    "c271",
+    "c272",
+    "c273",
+    "c613"
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "a": "c261",
+   "b": "c616",
+   "length": 5402
+  },
+  {
+   "a": "c616",
+   "b": "c273",
+   "length": 4341
+  },
+  {
+   "a": "c273",
+   "b": "c606",
+   "length": 838
+  },
+  {
+   "a": "c606",
+   "b": "c612",
+   "length": 2488
+  },
+  {
+   "a": "c261",
+   "b": "c262",
+   "length": 980
+  },
+  {
+   "a": "c262",
+   "b": "c263",
+   "length": 935
+  },
+  {
+   "a": "c263",
+   "b": "c264",
+   "length": 826
+  },
+  {
+   "a": "c264",
+   "b": "c265",
+   "length": 898
+  },
+  {
+   "a": "c265",
+   "b": "c266",
+   "length": 815
+  },
+  {
+   "a": "c266",
+   "b": "c616",
+   "length": 1023
+  },
+  {
+   "a": "c616",
+   "b": "c268",
+   "length": 770
+  },
+  {
+   "a": "c268",
+   "b": "c269",
+   "length": 817
+  },
+  {
+   "a": "c269",
+   "b": "c270",
+   "length": 812
+  },
+  {
+   "a": "c270",
+   "b": "c271",
+   "length": 702
+  },
+  {
+   "a": "c271",
+   "b": "c272",
+   "length": 969
+  },
+  {
+   "a": "c272",
+   "b": "c221",
+   "length": 1353
+  },
+  {
+   "a": "c221",
+   "b": "c222",
+   "length": 1160
+  },
+  {
+   "a": "c222",
+   "b": "c223",
+   "length": 1392
+  },
+  {
+   "a": "c272",
+   "b": "c273",
+   "length": 885
+  },
+  {
+   "a": "c273",
+   "b": "c613",
+   "length": 3305
+  }
+ ]
+}

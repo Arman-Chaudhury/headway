@@ -1,7 +1,7 @@
 // Level data and campaign rules. Plain TypeScript: used by the game, tests and balance script.
 
 import { simpleLine } from '../sim/build';
-import type { LineDef, Scenario, Shape, StationDef, WaveEvent } from '../sim/types';
+import type { BusDef, LineDef, Scenario, Shape, StationDef, WaveEvent } from '../sim/types';
 
 export interface LevelStation {
   id: string;
@@ -31,6 +31,10 @@ export interface LevelLine {
   stations: string[];
   expressStops?: string[];
   expressTrack?: boolean;
+  /** Track names shared with other lines on a common corridor, e.g. ["QX-0", "QX-1"]. */
+  tracks?: [string, string];
+  /** Sideways draw offset for lines that share a corridor. */
+  offset?: number;
   fleet: number;
   maxFleet: number;
   cars: number;
@@ -66,6 +70,10 @@ export interface LevelDef {
   scale: number;
   /** Draw each station's full tandem queue (few-station levels). */
   detail?: boolean;
+  /** Many stations: small lamps and gauges, angled labels. */
+  compact?: boolean;
+  /** Where the station data comes from, shown in the level card. */
+  source?: string;
   stations: LevelStation[];
   lines: LevelLine[];
   segments: { a: string; b: string; length: number; vmax?: number }[];
@@ -99,12 +107,12 @@ export const UPGRADES: UpgradeDef[] = [
   { id: 'trains', name: 'Add Train', scope: 'line', lifetime: 'level', cost: 260, max: 8, icon: 'train', param: 'headway H', explain: 'One more train in the fleet. Headway H = cycle time / fleet, so service rate rises.' },
   { id: 'cars', name: 'Longer Trains', scope: 'line', lifetime: 'level', cost: 180, max: 6, icon: 'longer', param: 'batch size b', explain: 'One more car on every train. Batch size b grows by one car of riders.' },
   { id: 'turnstiles', name: 'Extra Turnstiles', scope: 'station', lifetime: 'level', cost: 90, max: 4, icon: 'turnstile', param: 'servers c', explain: 'Two more turnstiles. The M/M/c entry queue gets c + 2 parallel servers.' },
-  { id: 'stairs', name: 'Wider Stairs', scope: 'station', lifetime: 'level', cost: 140, max: 3, icon: 'stairs', param: 'stair rate mu', explain: 'Stairs move 35% more riders per second: a higher service rate for stage two.' },
+  { id: 'stairs', name: 'Wider Stairs', scope: 'station', lifetime: 'level', cost: 140, max: 3, icon: 'stairs', param: 'stair rate mu', explain: 'Stairs and transfer passages move 35% more riders per second: a higher service rate for stage two.' },
   { id: 'platform', name: 'Platform Extension', scope: 'station', lifetime: 'level', cost: 200, max: 3, icon: 'platform', param: 'buffer K', explain: 'Room for 40% more riders. A larger buffer K before riders back up the stairs.' },
   { id: 'controllers', name: 'Platform Controllers', scope: 'line', lifetime: 'wave', cost: 70, max: 1, icon: 'controller', param: 'dwell per rider', explain: 'Staff on every platform for one wave. Dwell time per boarding rider drops 40%.' },
   { id: 'signals', name: 'Signal Upgrade', scope: 'system', lifetime: 'level', cost: 380, max: 2, icon: 'signal', param: 'separation s', explain: 'Modern signals let trains follow closer: minimum separation s falls 30%.' },
   { id: 'express', name: 'Express Service', scope: 'line', lifetime: 'wave', cost: 60, max: 1, icon: 'express', param: 'stop pattern', explain: 'Every second train skips local stops for one wave. Faster cycle, fewer stops served.' },
-  { id: 'bus', name: 'Shuttle Buses', scope: 'system', lifetime: 'wave', cost: 150, max: 1, icon: 'bus', param: 'bypass link', explain: 'Buses around a closed segment for one wave. Low capacity, but riders get through.' },
+  { id: 'bus', name: 'Shuttle Buses', scope: 'system', lifetime: 'wave', cost: 150, max: 2, icon: 'bus', param: 'bypass link', explain: 'Buses around a closed segment for one wave. Low capacity, but riders get through. A second fleet halves the time between buses.' },
 ];
 
 export const DISPATCH = {
@@ -216,7 +224,7 @@ export function buildScenario(level: LevelDef, state: LevelState, seed: number):
     rate: s.rate,
     attract: s.attract,
     passageServers: s.passageServers,
-    passageRate: s.passageRate,
+    passageRate: s.passageRate !== undefined ? s.passageRate * Math.pow(1.35, n('stairs', s.id)) : undefined,
     passageWalk: s.passageWalk,
   }) as StationDef);
   const lines: LineDef[] = level.lines.map((l) => {
@@ -229,6 +237,8 @@ export function buildScenario(level: LevelDef, state: LevelState, seed: number):
       stations: l.stations,
       expressStops: l.expressStops,
       expressTrack: l.expressTrack,
+      tracks: l.tracks,
+      drawOffset: l.offset,
       fleet: l.fleet + n('trains', l.id),
       cars: l.cars + n('cars', l.id),
       capPerCar: l.capPerCar,
@@ -253,7 +263,18 @@ export function buildScenario(level: LevelDef, state: LevelState, seed: number):
     events: wave.events,
     duration: wave.duration * 60,
     warmup: level.warmup,
+    buses: n('bus', 'all') > 0 ? busesFor(wave, n('bus', 'all')) : [],
   };
+}
+
+/** One bus link across each closure: from the station before the gap to the one after. */
+export function busesFor(wave: WaveDef, fleets = 1): BusDef[] {
+  const out: BusDef[] = [];
+  wave.events.forEach((e, i) => {
+    if (e.type !== 'closure' || e.segs.length === 0) return;
+    out.push({ id: `bus${i}`, a: e.segs[0][0], b: e.segs[e.segs.length - 1][1], capacity: 80, headway: 120 / fleets, travel: 240 + 150 * e.segs.length });
+  });
+  return out;
 }
 
 /** Close out a wave: income, totals, and whether the level is lost. */

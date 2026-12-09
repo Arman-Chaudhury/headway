@@ -140,6 +140,7 @@ export class GameScene extends Phaser.Scene {
     this.board = new BoardView(this, this.sim, {
       scale: this.level.scale,
       detail: this.level.detail,
+      compact: this.level.compact,
       palette: { warn: this.warn, ok: this.ok },
       onFeed: (e) => this.onFeed(e),
     });
@@ -374,6 +375,8 @@ export class GameScene extends Phaser.Scene {
     this.flServed.setValue(fmtInt(served), anim);
     this.flLost.setValue(fmtInt(lost), anim);
     this.waveLabel.setText(`WAVE ${this.state.wave + 1} OF ${this.level.waves.length}   ${w.name.toUpperCase()}   ${this.phase === 'build' ? 'BUILD PHASE' : this.phase === 'wave' ? 'LIVE' : ''}`);
+    // keep the subtitle clear of the budget counter
+    this.waveLabel.setScale(Math.min(1, 330 / Math.max(1, this.waveLabel.width)), 1);
     // closure lamps: one per allowed closure plus the one that loses
     const g = this.closeLamps;
     g.clear();

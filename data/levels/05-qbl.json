@@ -1,0 +1,133 @@
+{
+ "id": "05-qbl",
+ "num": 5,
+ "title": "Queens Boulevard",
+ "subtitle": "E, F, M and R on one trunk",
+ "blurb": "Four lines share two pairs of tracks. The E and F run express, the M and R local, and a train on one line can only follow the one ahead of it, whatever line that is.",
+ "source": "Stations: MTA Subway Stations (data.ny.gov 39hk-dx4f). Stop order: MTA GTFS static subway feed, weekday patterns. Demand: MTA Subway Hourly Ridership (data.ny.gov wujg-7c2s), weekdays Oct 7 to 11, 2024.",
+ "scale": 0.8,
+ "income": {
+  "perWave": 300,
+  "perRider": 0.02
+ },
+ "lose": {
+  "maxClosures": 2,
+  "maxLostPct": 0.1
+ },
+ "riders": {
+  "patienceMedian": 600,
+  "patienceSigma": 0.5,
+  "balkQ0": 60,
+  "balkQ1": 200
+ },
+ "closeCooldown": 300,
+ "warmup": 900,
+ "compact": true,
+ "budget": 1200,
+ "sMin": 80,
+ "demand": {
+  "peakShare": 0.09,
+  "scale": 0.3,
+  "util": 0.6,
+  "turnstileRate": 0.42,
+  "stairsRate": 0.95,
+  "minTurnstiles": 2,
+  "minStairs": 1,
+  "kBase": 120,
+  "kPerRate": 500,
+  "kMax": 700,
+  "closeShare": 0.6
+ },
+ "lines": [
+  {
+   "turnback": 120,
+   "dwellBase": 25,
+   "dwellPerBoard": 0.05,
+   "dwellPerAlight": 0.035,
+   "vmax": 18,
+   "capPerCar": 145,
+   "id": "E",
+   "label": "E",
+   "shape": "circle",
+   "fleet": 6,
+   "maxFleet": 10,
+   "cars": 8,
+   "maxCars": 10,
+   "tracks": [
+    "QX-0",
+    "QX-1"
+   ],
+   "offset": -15
+  },
+  {
+   "turnback": 120,
+   "dwellBase": 25,
+   "dwellPerBoard": 0.05,
+   "dwellPerAlight": 0.035,
+   "vmax": 18,
+   "capPerCar": 145,
+   "id": "F",
+   "label": "F",
+   "shape": "diamond",
+   "fleet": 6,
+   "maxFleet": 10,
+   "cars": 8,
+   "maxCars": 10,
+   "tracks": [
+    "QX-0",
+    "QX-1"
+   ],
+   "offset": -5
+  },
+  {
+   "turnback": 120,
+   "dwellBase": 25,
+   "dwellPerBoard": 0.05,
+   "dwellPerAlight": 0.035,
+   "vmax": 18,
+   "capPerCar": 145,
+   "id": "M",
+   "label": "M",
+   "shape": "hex",
+   "fleet": 6,
+   "maxFleet": 10,
+   "cars": 8,
+   "maxCars": 10,
+   "tracks": [
+    "QL-0",
+    "QL-1"
+   ],
+   "offset": 5
+  },
+  {
+   "turnback": 120,
+   "dwellBase": 25,
+   "dwellPerBoard": 0.05,
+   "dwellPerAlight": 0.035,
+   "vmax": 18,
+   "capPerCar": 145,
+   "id": "R",
+   "label": "R",
+   "shape": "triangle",
+   "fleet": 6,
+   "maxFleet": 10,
+   "cars": 8,
+   "maxCars": 10,
+   "tracks": [
+    "QL-0",
+    "QL-1"
+   ],
+   "offset": 15
+  }
+ ],
+ "upgrades": [
+  "trains",
+  "cars",
+  "turnstiles",
+  "stairs",
+  "platform",
+  "controllers",
+  "signals",
+  "bus"
+ ]
+}

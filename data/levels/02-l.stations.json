@@ -1,0 +1,471 @@
+{
+ "generated": "scripts/build-data.ts from MTA open data. Do not edit by hand; edit scripts/level-specs.ts.",
+ "sources": [
+  "data.ny.gov 39hk-dx4f MTA Subway Stations",
+  "MTA GTFS static subway feed",
+  "data.ny.gov wujg-7c2s MTA Subway Hourly Ridership, weekdays 2024-10-07 to 2024-10-11"
+ ],
+ "stations": [
+  {
+   "id": "c618",
+   "name": "8 Av",
+   "gtfs": [
+    "L01"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 38288,
+   "x": 150,
+   "y": 330
+  },
+  {
+   "id": "c601",
+   "name": "6 Av",
+   "gtfs": [
+    "L02"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 33994,
+   "x": 257,
+   "y": 330
+  },
+  {
+   "id": "c602",
+   "name": "14 St-Union Sq",
+   "gtfs": [
+    "L03"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 77183,
+   "x": 365,
+   "y": 330
+  },
+  {
+   "id": "c118",
+   "name": "3 Av",
+   "gtfs": [
+    "L05"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 5487,
+   "x": 472,
+   "y": 330
+  },
+  {
+   "id": "c119",
+   "name": "1 Av",
+   "gtfs": [
+    "L06"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 21953,
+   "x": 579,
+   "y": 330
+  },
+  {
+   "id": "c120",
+   "name": "Bedford Av",
+   "gtfs": [
+    "L08"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 27392,
+   "x": 686,
+   "y": 330
+  },
+  {
+   "id": "c629",
+   "name": "Lorimer St",
+   "gtfs": [
+    "L10"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 12499,
+   "x": 794,
+   "y": 330
+  },
+  {
+   "id": "c122",
+   "name": "Graham Av",
+   "gtfs": [
+    "L11"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 7523,
+   "x": 901,
+   "y": 330
+  },
+  {
+   "id": "c123",
+   "name": "Grand St",
+   "gtfs": [
+    "L12"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 5527,
+   "x": 1008,
+   "y": 330
+  },
+  {
+   "id": "c124",
+   "name": "Montrose Av",
+   "gtfs": [
+    "L13"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 5293,
+   "x": 1115,
+   "y": 330
+  },
+  {
+   "id": "c125",
+   "name": "Morgan Av",
+   "gtfs": [
+    "L14"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 5458,
+   "x": 1223,
+   "y": 330
+  },
+  {
+   "id": "c126",
+   "name": "Jefferson St",
+   "gtfs": [
+    "L15"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 7234,
+   "x": 1330,
+   "y": 330
+  },
+  {
+   "id": "c127",
+   "name": "DeKalb Av",
+   "gtfs": [
+    "L16"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 10256,
+   "x": 1330,
+   "y": 700
+  },
+  {
+   "id": "c630",
+   "name": "Myrtle-Wyckoff Avs",
+   "gtfs": [
+    "L17"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 17912,
+   "x": 1223,
+   "y": 700
+  },
+  {
+   "id": "c129",
+   "name": "Halsey St",
+   "gtfs": [
+    "L19"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 6289,
+   "x": 1115,
+   "y": 700
+  },
+  {
+   "id": "c130",
+   "name": "Wilson Av",
+   "gtfs": [
+    "L20"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 3394,
+   "x": 1008,
+   "y": 700
+  },
+  {
+   "id": "c131",
+   "name": "Bushwick Av-Aberdeen St",
+   "gtfs": [
+    "L21"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 1923,
+   "x": 901,
+   "y": 700
+  },
+  {
+   "id": "c621",
+   "name": "Broadway Junction",
+   "gtfs": [
+    "L22"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 6240,
+   "x": 794,
+   "y": 700
+  },
+  {
+   "id": "c133",
+   "name": "Atlantic Av",
+   "gtfs": [
+    "L24"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 1874,
+   "x": 686,
+   "y": 700
+  },
+  {
+   "id": "c134",
+   "name": "Sutter Av",
+   "gtfs": [
+    "L25"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 2914,
+   "x": 579,
+   "y": 700
+  },
+  {
+   "id": "c135",
+   "name": "Livonia Av",
+   "gtfs": [
+    "L26"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 2191,
+   "x": 472,
+   "y": 700
+  },
+  {
+   "id": "c136",
+   "name": "New Lots Av",
+   "gtfs": [
+    "L27"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 2675,
+   "x": 365,
+   "y": 700
+  },
+  {
+   "id": "c137",
+   "name": "East 105 St",
+   "gtfs": [
+    "L28"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 2101,
+   "x": 257,
+   "y": 700
+  },
+  {
+   "id": "c138",
+   "name": "Canarsie-Rockaway Pkwy",
+   "gtfs": [
+    "L29"
+   ],
+   "routes": [
+    "L"
+   ],
+   "weekdayEntries": 2115,
+   "x": 150,
+   "y": 700
+  }
+ ],
+ "lines": [
+  {
+   "id": "L",
+   "route": "L",
+   "stations": [
+    "c618",
+    "c601",
+    "c602",
+    "c118",
+    "c119",
+    "c120",
+    "c629",
+    "c122",
+    "c123",
+    "c124",
+    "c125",
+    "c126",
+    "c127",
+    "c630",
+    "c129",
+    "c130",
+    "c131",
+    "c621",
+    "c133",
+    "c134",
+    "c135",
+    "c136",
+    "c137",
+    "c138"
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "a": "c618",
+   "b": "c601",
+   "length": 625
+  },
+  {
+   "a": "c601",
+   "b": "c602",
+   "length": 654
+  },
+  {
+   "a": "c602",
+   "b": "c118",
+   "length": 497
+  },
+  {
+   "a": "c118",
+   "b": "c119",
+   "length": 485
+  },
+  {
+   "a": "c119",
+   "b": "c120",
+   "length": 2889
+  },
+  {
+   "a": "c120",
+   "b": "c629",
+   "length": 742
+  },
+  {
+   "a": "c629",
+   "b": "c122",
+   "length": 591
+  },
+  {
+   "a": "c122",
+   "b": "c123",
+   "length": 458
+  },
+  {
+   "a": "c123",
+   "b": "c124",
+   "length": 527
+  },
+  {
+   "a": "c124",
+   "b": "c125",
+   "length": 663
+  },
+  {
+   "a": "c125",
+   "b": "c126",
+   "length": 968
+  },
+  {
+   "a": "c126",
+   "b": "c127",
+   "length": 548
+  },
+  {
+   "a": "c127",
+   "b": "c630",
+   "length": 815
+  },
+  {
+   "a": "c630",
+   "b": "c129",
+   "length": 881
+  },
+  {
+   "a": "c129",
+   "b": "c130",
+   "length": 852
+  },
+  {
+   "a": "c130",
+   "b": "c131",
+   "length": 748
+  },
+  {
+   "a": "c131",
+   "b": "c621",
+   "length": 530
+  },
+  {
+   "a": "c621",
+   "b": "c133",
+   "length": 437
+  },
+  {
+   "a": "c133",
+   "b": "c134",
+   "length": 752
+  },
+  {
+   "a": "c134",
+   "b": "c135",
+   "length": 677
+  },
+  {
+   "a": "c135",
+   "b": "c136",
+   "length": 673
+  },
+  {
+   "a": "c136",
+   "b": "c137",
+   "length": 1017
+  },
+  {
+   "a": "c137",
+   "b": "c138",
+   "length": 537
+  }
+ ]
+}

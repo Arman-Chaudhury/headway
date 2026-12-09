@@ -1,0 +1,67 @@
+{
+ "id": "02-l",
+ "num": 2,
+ "title": "L Crosstown",
+ "subtitle": "8 Av to Canarsie-Rockaway Pkwy",
+ "blurb": "Twenty-four stops on one line. Riders pile up in Williamsburg and Manhattan. Keep the trains evenly spaced: a late train fills up, the next one runs empty, and the gap grows.",
+ "source": "Stations: MTA Subway Stations (data.ny.gov 39hk-dx4f). Stop order: MTA GTFS static subway feed, weekday patterns. Demand: MTA Subway Hourly Ridership (data.ny.gov wujg-7c2s), weekdays Oct 7 to 11, 2024.",
+ "scale": 0.8,
+ "income": {
+  "perWave": 300,
+  "perRider": 0.02
+ },
+ "lose": {
+  "maxClosures": 2,
+  "maxLostPct": 0.1
+ },
+ "riders": {
+  "patienceMedian": 600,
+  "patienceSigma": 0.5,
+  "balkQ0": 60,
+  "balkQ1": 200
+ },
+ "closeCooldown": 300,
+ "warmup": 900,
+ "compact": true,
+ "budget": 900,
+ "sMin": 75,
+ "demand": {
+  "peakShare": 0.09,
+  "scale": 0.3,
+  "util": 0.6,
+  "turnstileRate": 0.42,
+  "stairsRate": 0.95,
+  "minTurnstiles": 2,
+  "minStairs": 1,
+  "kBase": 120,
+  "kPerRate": 500,
+  "kMax": 700,
+  "closeShare": 0.6
+ },
+ "lines": [
+  {
+   "turnback": 120,
+   "dwellBase": 25,
+   "dwellPerBoard": 0.05,
+   "dwellPerAlight": 0.035,
+   "vmax": 18,
+   "capPerCar": 145,
+   "id": "L",
+   "label": "L",
+   "shape": "diamond",
+   "fleet": 16,
+   "maxFleet": 24,
+   "cars": 6,
+   "maxCars": 8
+  }
+ ],
+ "upgrades": [
+  "trains",
+  "cars",
+  "turnstiles",
+  "stairs",
+  "platform",
+  "controllers",
+  "signals"
+ ]
+}

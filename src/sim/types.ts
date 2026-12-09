@@ -66,6 +66,8 @@ export interface LineDef {
   headway?: number;
   /** Terminal dispatch: 'even' slots, or 'exp' random gaps (tests only). */
   dispatch?: 'even' | 'exp';
+  /** Rendering only: sideways offset of the drawn line, in board units, for shared corridors. */
+  drawOffset?: number;
 }
 
 export interface SegmentDef {
@@ -118,7 +120,7 @@ export interface BusDef {
   id: string;
   a: string;
   b: string;
-  /** Riders per bus and minutes between buses. */
+  /** Riders per bus, seconds between buses, and seconds of road travel. */
   capacity: number;
   headway: number;
   travel: number;

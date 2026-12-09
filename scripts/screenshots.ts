@@ -20,6 +20,12 @@ const shots: Shot[] = [
   { name: 'wave', url: '?level=01-shuttle&wave=1', wait: 600, act: `__hw.startWave(); __hw.fastForward(1080); __hw.select({kind:'line', idx:0})` },
   { name: 'wave-burst', url: '?level=01-shuttle&wave=2', wait: 600, act: `__hw.startWave(); __hw.fastForward(1020); __hw.select({kind:'station', idx:0})` },
   { name: 'settings', url: '?settings', wait: 1200 },
+  { name: 'l2-wave', url: '?level=02-l&wave=0', wait: 600, act: `__hw.startWave(); __hw.fastForward(900); __hw.select({kind:'station', idx:5})` },
+  { name: 'l3-wave', url: '?level=03-7&wave=0', wait: 600, act: `__hw.buyFor('express','7'); __hw.startWave(); __hw.fastForward(900); __hw.select({kind:'line', idx:0})` },
+  { name: 'l3-closure', url: '?level=03-7&wave=3', wait: 600, act: `__hw.buyFor('bus','all'); __hw.startWave(); __hw.fastForward(900)` },
+  { name: 'l4-wave', url: '?level=04-tsq&wave=2', wait: 600, act: `__hw.startWave(); __hw.fastForward(900); __hw.select({kind:'station', idx:2})` },
+  { name: 'l5-build', url: '?level=05-qbl&wave=0', wait: 1500, act: `__hw.select({kind:'line', idx:0})` },
+  { name: 'l5-wave', url: '?level=05-qbl&wave=1', wait: 600, act: `__hw.startWave(); __hw.fastForward(1000)` },
 ];
 const only = process.argv[2];
 for (const [w, h] of [[1920, 1080], [1280, 720]]) {
