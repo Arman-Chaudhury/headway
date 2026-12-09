@@ -16,7 +16,7 @@ A level is lost if more than 10% of riders give up in a wave, or after three sta
 
 ### Professor mode
 
-Settings has a **Professor mode** field. With the instructor code, every level is unlocked, each level card gets a **Solution** button, and the build phase shows the suggested purchases for the current wave. A solution lists, wave by wave, the purchases that clear the wave, why each one helps in queueing terms, how many riders it saved in a replay, and the result. The code is provided separately with the submission. Only its SHA-256 hash is in the source. Because this is a static site, the lock is a convenience, not real security.
+The main menu has a **Professor mode** button (or press P). Type the instructor code and press Enter. With the code, every level is unlocked, each level card gets a **Solution** button, and the build phase shows the suggested purchases for the current wave. A solution lists, wave by wave, the purchases that clear the wave, why each one helps in queueing terms, how many riders it saved in a replay, and the result. The code is provided separately with the submission. Only its SHA-256 hash is in the source. Because this is a static site, the lock is a convenience, not real security.
 
 ## Levels
 

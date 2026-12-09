@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { synth } from '../audio/synth';
 import { addScanlines, drawBackdrop } from '../fx/backdrop';
-import { isProfessor, lockProfessor, tryUnlock } from '../professor';
 import { saveSettings, type Settings } from '../save';
 import { PushButton } from '../ui/button';
 import { Panel } from '../ui/panel';
@@ -28,7 +27,7 @@ export class SettingsScene extends Phaser.Scene {
       veil.fillRect(0, 0, W, H);
     } else drawBackdrop(this);
     const pw = 860;
-    const ph = 760;
+    const ph = 640;
     const p = new Panel(this, W / 2 - pw / 2, H / 2 - ph / 2, pw, ph, { title: 'Settings', lamp: C.ok });
     p.slideIn('bottom', 0, 80);
     const rows: [keyof Settings, string][] = [['master', 'Master volume'], ['sfx', 'Effects'], ['ambient', 'Ambient hum']];
@@ -75,85 +74,9 @@ export class SettingsScene extends Phaser.Scene {
       sp.push(b);
       p.content.add(b);
     });
-    // professor mode: type the code, press Enter
-    const y3 = y2 + 110;
-    p.content.add(this.add.text(50, y3, 'PROFESSOR MODE', signStyle(24, C.ink, 700)).setOrigin(0, 0.5).setLetterSpacing(2));
-    const note = this.add.text(50, y3 + 40, '', monoStyle(14, C.dim)).setWordWrapWidth(470).setLineSpacing(3);
-    p.content.add(note);
-    const box = this.add.graphics();
-    p.content.add(box);
-    const field = this.add.text(420, y3, '', monoStyle(24, C.ok, true)).setOrigin(0, 0.5).setLetterSpacing(4);
-    p.content.add(field);
-    let typed = '';
-    let editing = false;
-    const draw = () => {
-      box.clear();
-      box.fillStyle(0x000000, 1);
-      box.fillRect(400, y3 - 28, 230, 56);
-      box.fillStyle(C.inset, 1);
-      box.fillRect(402, y3 - 26, 226, 52);
-      box.lineStyle(2, editing ? C.ok : C.faint, 1);
-      box.strokeRect(402, y3 - 26, 226, 52);
-      const on = isProfessor();
-      field.setText(on ? 'UNLOCKED' : editing ? '*'.repeat(typed.length) + '_' : 'CLICK TO TYPE');
-      field.setColor(on || editing ? '#' + C.ok.toString(16).padStart(6, '0') : '#' + C.dim.toString(16).padStart(6, '0'));
-      field.setFontSize(on || editing ? 24 : 16);
-      note.setText(on ? 'Every level is open and each level card has a Solution button.' : 'For instructors: enter the code to open every level and its solutions.');
-      lockBtn.setVisible(on);
-    };
-    const zone = this.add.zone(400, y3 - 28, 230, 56).setOrigin(0).setInteractive({ useHandCursor: true });
-    p.content.add(zone);
-    zone.on('pointerdown', () => {
-      if (isProfessor()) return;
-      editing = true;
-      typed = '';
-      synth.click();
-      draw();
-    });
-    const lockBtn = new PushButton(this, 650, y3 - 30, 160, 60, {
-      label: 'Lock', icon: 'lock', size: 22,
-      onClick: () => {
-        lockProfessor();
-        draw();
-      },
-    });
-    p.content.add(lockBtn);
-    this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
-      if (!editing) return;
-      e.stopPropagation();
-      if (e.key === 'Enter') {
-        editing = false;
-        void tryUnlock(typed).then((ok) => {
-          typed = '';
-          draw();
-          if (!ok) {
-            note.setText('That code is not right.');
-            this.tweens.add({ targets: field, x: { from: 412, to: 420 }, duration: 60, yoyo: true, repeat: 3 });
-          } else synth.click();
-        });
-      } else if (e.key === 'Escape') {
-        // let this Esc finish before the panel's own Esc handler can see editing end
-        typed = '';
-        setTimeout(() => {
-          editing = false;
-          draw();
-        }, 0);
-      } else if (e.key === 'Backspace') typed = typed.slice(0, -1);
-      else if (e.key.length === 1 && typed.length < 16) typed += e.key;
-      draw();
-    });
-    this.typingFlag = () => editing;
-    draw();
     p.content.add(new PushButton(this, pw - 300, ph - 100, 250, 70, { label: 'Done', icon: 'check', hotkey: 'ESC', size: 28, onClick: () => this.close() }));
-    this.input.keyboard?.on('keydown-ESC', () => {
-      if (!this.typing()) this.close();
-    });
+    this.input.keyboard?.on('keydown-ESC', () => this.close());
     if (this.from !== 'game') addScanlines(this);
-  }
-
-  private typingFlag = () => false;
-  private typing(): boolean {
-    return this.typingFlag();
   }
 
   private apply(): void {

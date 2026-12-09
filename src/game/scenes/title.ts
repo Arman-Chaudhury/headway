@@ -4,6 +4,7 @@ import { synth } from '../audio/synth';
 import { drawBackdrop, addScanlines } from '../fx/backdrop';
 import { BoardView } from '../render/board';
 import { drawLineMarker } from '../render/marker';
+import { isProfessor, lockProfessor, tryUnlock } from '../professor';
 import { PushButton } from '../ui/button';
 import { addSurface, drawPlate, drawScrew } from '../ui/panel';
 import { SplitFlap } from '../ui/splitflap';
@@ -23,6 +24,7 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     drawBackdrop(this);
+    (window as unknown as { __title: TitleScene }).__title = this;
     this.boardLayer = this.add.container(0, 0);
     this.sim = new Sim(demoScenario(Math.floor(Math.random() * 1e6)));
     this.sim.runUntil(this.sim.sc.warmup);
@@ -40,7 +42,9 @@ export class TitleScene extends Phaser.Scene {
     this.buildFooter();
     addScanlines(this);
     this.cameras.main.fadeIn(500, 4, 6, 9);
-    this.input.keyboard?.on('keydown-ENTER', () => this.go('levels'));
+    this.input.keyboard?.on('keydown-ENTER', () => {
+      if (!this.typing) this.go('levels');
+    });
     this.input.once('pointerdown', () => synth.start());
   }
 
@@ -89,22 +93,137 @@ export class TitleScene extends Phaser.Scene {
       ['Play', 'ENTER', () => this.go('levels'), 'play'],
       ['Settings', 'S', () => this.go('settings'), 'gear'],
       ['How it works', 'I', () => this.showInfo(), 'chart'],
+      [isProfessor() ? 'Professor: on' : 'Professor mode', 'P', () => this.showProfessor(), 'lock'],
     ];
     items.forEach(([label, key, fn, icon], i) => {
-      const b = new PushButton(this, cx - bw / 2, y + i * (bh + 22), bw, bh, {
+      const b = new PushButton(this, cx - bw / 2, y + i * (bh + 18), bw, bh, {
         label, hotkey: key, onClick: fn, size: 30, icon: icon as never, accent: i === 0 ? C.ok : C.dim,
       });
+      if (i === 3) this.profBtn = b;
       b.setAlpha(0);
       this.tweens.add({ targets: b, alpha: 1, x: { from: b.x - 40, to: b.x }, duration: 420, delay: 350 + i * 90, ease: 'Back.easeOut' });
     });
-    this.input.keyboard?.on('keydown-S', () => this.go('settings'));
-    this.input.keyboard?.on('keydown-I', () => this.showInfo());
+    this.input.keyboard?.on('keydown-S', () => !this.typing && this.go('settings'));
+    this.input.keyboard?.on('keydown-I', () => !this.typing && this.showInfo());
+    this.input.keyboard?.on('keydown-P', () => !this.typing && this.showProfessor());
   }
 
   private infoPanel?: Phaser.GameObjects.Container;
+  private profPanel?: Phaser.GameObjects.Container;
+  private profBtn?: PushButton;
+  private typing = false;
+
+  /** Instructor code entry: unlocks every level and the worked solutions. */
+  showProfessor(): void {
+    synth.start();
+    this.infoPanel?.destroy();
+    this.infoPanel = undefined;
+    if (this.profPanel) {
+      this.profPanel.destroy();
+      this.profPanel = undefined;
+      this.typing = false;
+      return;
+    }
+    const w = 680;
+    const h = 340;
+    const c = this.add.container(W / 2 + 230, 600);
+    this.profPanel = c;
+    const g = this.add.graphics();
+    drawPlate(g, 0, 0, w, h, { k: 12, border: C.faint });
+    c.add(g);
+    addSurface(this, c, 3, 3, w - 6, h - 6, 0.8);
+    c.add(this.add.text(36, 30, 'PROFESSOR MODE', signStyle(30, C.ink, 800)).setLetterSpacing(3));
+    const note = this.add.text(36, 84, '', monoStyle(17, C.dim)).setWordWrapWidth(w - 72).setLineSpacing(6);
+    c.add(note);
+    const box = this.add.graphics();
+    c.add(box);
+    const bx = 36;
+    const by = 190;
+    const field = this.add.text(bx + 20, by + 34, '', monoStyle(24, C.ok, true)).setOrigin(0, 0.5).setLetterSpacing(4);
+    c.add(field);
+    let typed = '';
+    const hex = (n: number) => '#' + n.toString(16).padStart(6, '0');
+    const lockBtn = new PushButton(this, 376, by + 4, 150, 60, {
+      label: 'Lock', icon: 'lock', size: 22,
+      onClick: () => {
+        lockProfessor();
+        draw();
+      },
+    });
+    const playBtn = new PushButton(this, 536, by + 4, 120, 60, { label: 'Play', icon: 'play', size: 22, onClick: () => this.go('levels') });
+    c.add([lockBtn, playBtn]);
+    const hint = this.add.text(bx, by + 84, 'Type the code, then press Enter.', monoStyle(14, C.dim));
+    c.add(hint);
+    const draw = () => {
+      const on = isProfessor();
+      box.clear();
+      box.fillStyle(0x000000, 1);
+      box.fillRect(bx - 2, by - 2, 324, 72);
+      box.fillStyle(C.inset, 1);
+      box.fillRect(bx, by, 320, 68);
+      box.lineStyle(2, this.typing ? C.ok : C.faint, 1);
+      box.strokeRect(bx, by, 320, 68);
+      field.setText(on ? 'UNLOCKED' : this.typing ? '*'.repeat(typed.length) + '_' : 'CLICK TO TYPE');
+      field.setColor(hex(on || this.typing ? C.ok : C.dim)).setFontSize(on || this.typing ? 24 : 16);
+      if (!note.getData('err')) {
+        note.setText(on
+          ? 'Every level is open, each level card has a Solution button, and the build phase shows the suggested purchases.'
+          : 'For instructors. Enter the code to open every level and see the worked solutions.');
+      }
+      lockBtn.setVisible(on);
+      hint.setVisible(!on);
+      playBtn.setVisible(on);
+      this.profBtn?.setLabel(on ? 'Professor: on' : 'Professor mode');
+    };
+    const zone = this.add.zone(bx, by, 320, 68).setOrigin(0).setInteractive({ useHandCursor: true });
+    c.add(zone);
+    const startTyping = () => {
+      if (isProfessor()) return;
+      this.typing = true;
+      typed = '';
+      note.setData('err', false);
+      synth.click();
+      draw();
+    };
+    zone.on('pointerdown', startTyping);
+    const onKey = (e: KeyboardEvent) => {
+      if (!this.typing || !c.active) return;
+      if (e.key === 'Enter') {
+        void tryUnlock(typed).then((ok) => {
+          typed = '';
+          setTimeout(() => {
+            this.typing = false;
+            if (!ok) {
+              note.setData('err', true);
+              note.setText('That code is not right. Click the box to try again.');
+              this.tweens.add({ targets: field, x: { from: field.x - 8, to: field.x }, duration: 60, yoyo: true, repeat: 3 });
+            } else synth.click();
+            draw();
+          }, 0);
+        });
+      } else if (e.key === 'Escape') {
+        typed = '';
+        setTimeout(() => {
+          this.typing = false;
+          draw();
+        }, 0);
+      } else if (e.key === 'Backspace') typed = typed.slice(0, -1);
+      else if (e.key.length === 1 && typed.length < 16) typed += e.key;
+      draw();
+    };
+    this.input.keyboard?.on('keydown', onKey);
+    c.once('destroy', () => this.input.keyboard?.off('keydown', onKey));
+    draw();
+    if (!isProfessor()) setTimeout(() => c.active && startTyping(), 0);
+    c.setAlpha(0);
+    this.tweens.add({ targets: c, alpha: 1, y: { from: c.y + 60, to: c.y }, duration: 380, ease: 'Back.easeOut' });
+  }
 
   private showInfo(): void {
     synth.start();
+    this.profPanel?.destroy();
+    this.profPanel = undefined;
+    this.typing = false;
     if (this.infoPanel) {
       this.infoPanel.destroy();
       this.infoPanel = undefined;
