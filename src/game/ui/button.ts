@@ -79,7 +79,10 @@ export class PushButton extends Phaser.GameObjects.Container {
     }
     this.add(this.cap);
     this.setSize(w, h);
-    const hit = new Phaser.Geom.Rectangle(0, 0, w, h);
+    // A sized container tests input in coordinates measured from its center
+    // (its display origin is w/2, h/2), so the hit box is shifted by that
+    // much to cover the whole drawn button, not just its top-left quarter.
+    const hit = new Phaser.Geom.Rectangle(w / 2, h / 2, w, h);
     this.setInteractive(hit, Phaser.Geom.Rectangle.Contains);
     if (this.input) this.input.cursor = 'pointer';
     this.on('pointerover', () => {
